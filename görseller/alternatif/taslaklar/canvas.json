@@ -1,0 +1,82 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1200,
+      "h": 820,
+      "title": "Fikir 1 — Yukarıdan şanırak"
+    },
+    {
+      "file": "Fikir2-Y.dc.html",
+      "x": 1280,
+      "y": 0,
+      "w": 1200,
+      "h": 820,
+      "title": "Fikir 2 — Y harfli şanırak"
+    },
+    {
+      "file": "Fikir3-Damga.dc.html",
+      "x": 2560,
+      "y": 0,
+      "w": 1200,
+      "h": 940,
+      "title": "Fikir 3 — Göktürk damgası"
+    },
+    {
+      "file": "Fikir4-Siluet.dc.html",
+      "x": 0,
+      "y": 1060,
+      "w": 1200,
+      "h": 820,
+      "title": "Fikir 4 — Yandan siluet"
+    },
+    {
+      "file": "Ekler.dc.html",
+      "x": 1280,
+      "y": 1060,
+      "w": 1200,
+      "h": 1000,
+      "title": "Ekler — logonun çevresi"
+    },
+    {
+      "file": "Fikir3-Yay.dc.html",
+      "x": 3840,
+      "y": 0,
+      "w": 1200,
+      "h": 940,
+      "title": "Fikir 3 — Gerili yay (seçilen)"
+    },
+    {
+      "file": "Acilis.dc.html",
+      "x": 3840,
+      "y": 1060,
+      "w": 1200,
+      "h": 1000,
+      "title": "Açılış ekranı — harf yaya dönüşür"
+    },
+    {
+      "file": "YaziTipi.dc.html",
+      "x": 5120,
+      "y": 0,
+      "w": 1200,
+      "h": 880,
+      "title": "Latin yazı tipi adayları"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "baslik",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 6320,
+      "text": "Yurt — logo taslakları",
+      "kind": "title1"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

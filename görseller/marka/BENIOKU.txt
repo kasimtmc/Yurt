@@ -1,0 +1,103 @@
+Yurt - marka paketi: logo, ikon, yazı ve açılış animasyonu
+==========================================================
+
+Ana logo gerili bir yaydır: Göktürk alfabesindeki kalın y harfi (𐰖), kirişi geriye çekilmiş,
+oku olmayan bir yay olarak çizilmiştir. Hareket hissini biçimin kendisi verir.
+Elenen logo fikirleri (silüet, şanırak, damga) ../alternatif/ klasöründedir.
+
+logo/
+  svg/  yurt-logo.svg                 Ana logo: gerili yay (koyu, #2B2420)
+        yurt-logo-acik.svg            Koyu zemin için açık renkli hâli (#F3EEE5)
+        yurt-logo-currentColor.svg    Rengi bulunduğu yerden alan hâli (tema rengiyle boyamak için)
+  png/  32, 48, 64, 128, 256, 512, 1024 piksel; saydam zeminli, koyu ve açık
+
+ikon/
+  svg/  yurt-ikon.svg                 Uygulama simgesi: yuvarlatılmış karede oyulmuş yay
+        yurt-ikon-panel.svg           Panel ve sistem tepsisi için kalınlaştırılmış yay (zeminsiz)
+        *-acik.svg, *-currentColor.svg  Açık renkli ve tema rengini alan hâlleri
+        *-16.svg, *-22.svg, *-24.svg  Küçük boylar için piksele oturtulmuş ayrı çizimler (Notlar'a bakın)
+  png/  yurt-ikon-*.png               16, 22, 24, 32, 48, 64, 128, 256, 512, 1024 piksel
+        yurt-ikon-panel-*.png         16, 22, 24, 32 piksel
+
+yatay/
+  Logo ya da ikon ile "Yurt" yazısı yan yana. Dosya adı: yurt-yatay-<işaret>-<yazı>-<renk>
+    işaret:  yay (ana logo) · ikon (yuvarlatılmış karede yay)
+    yazı:    latin (Oxanium) · gokturk (Göktürk harfleriyle)
+    renk:    koyu · acik
+             turkuaz-koyu (açık zemin için: yazı koyu turkuaz #237386, işaret koyu)
+             turkuaz-acik (koyu zemin için: yazı turkuaz #41B4CE, işaret açık)
+  svg/  16 dosya
+  png/  Her biri 64, 128, 256 ve 512 piksel yüksekliğinde, saydam zeminli
+
+yazi/
+  Yalnızca "Yurt" yazısı: latin ve gokturk; koyu, acik, turkuaz ve turkuaz-koyu.
+    turkuaz       #41B4CE, koyu zemin için
+    turkuaz-koyu  #237386, açık zemin için
+  svg/ ve png/ (64, 128, 256, 512 piksel yüksekliğinde)
+
+animasyon/
+  Açılış animasyonu: siyah zeminde, ekranın ortasında logodaki yay çizilir, ip takılıp gerilir,
+  ok bırakılır. Ok "Yurt" yazısının üstünden geçerken harfler belirir (ıslak mürekkep bir an
+  turkuaz parlar), ardından Göktürk yazısı sağdan sola, okuma yönünde gelir. İp titreşip
+  logodaki gergin hâline döner; son kare logonun kendisidir.
+
+  Açılış gecikirse bekleme döngüsü başlar (sistem hazır olana kadar kesintisiz döner): ip yeniden
+  yavaşça gerilip bırakılır, okun yolundan turkuaz bir ışık geçer, "Yurt" harfleri ışığı yakalar,
+  ardından Göktürk harfleri sağdan sola parıldar. Her turun başı ve sonu logonun durgun hâlidir.
+  Sistem hazır olunca süren tur tamamlanır; yazılar söner, D küçülerek panel simgesinin yerine
+  uçar (1,5 sn). Yolda çizgileri panel simgesinin kalınlığına varır, sonunda keskin 22 piksellik
+  panel simgesine (ikon/svg/yurt-ikon-panel-acik-22.svg) geçer. Panel ya da tepsi çizilmez; şimdilik
+  sağ üst köşeye gider. Asıl yer belli olunca kaynak/acilis.py içindeki TRAY değiştirilir ya da
+  konum yurtHazir({x, y, boyut}) ile verilir (simge kutusunun sol üst köşesi ve kenarı, piksel).
+
+  yurt-acilis.svg     Kendi başına çalışan hareketli SVG: açılış bir kez oynar, sonra bekleme
+                      döngüsü sürer
+  yurt-acilis.html    Aynı animasyon, tam ekran sayfa. Sistem hazır olunca sayfada yurtHazir()
+                      çağrılır; D yerine varınca sayfa "yurt-bitti" olayını yayar.
+                      Denemek için: yurt-acilis.html?hazir=9 (9. saniyede hazır sayılır),
+                      yurt-acilis.html?hazir=9&tepsi=20,6,24 (sol üst köşede 24 piksellik hedef)
+  yurt-acilis.mp4     Açılış, logoda durur (1920x1080, 30 kare/sn, 3,8 sn)
+  yurt-bekleme.mp4    Bekleme döngüsünün bir turu; tekrar oynatılınca ek yeri görünmez
+                      (1920x1080, 30 kare/sn, 3,2 sn)
+  yurt-cikis.mp4      Çıkış: durgun logodan D'nin sağ üst köşeye uçuşu (1920x1080, 30 kare/sn, 2,6 sn)
+  Zaman çizelgesi: yay 0,3-0,95 sn · ip 0,85 · ok 1,05 · gerilme 1,2-1,75 · bırakma 1,95 ·
+  "Yurt" 2,0-2,35 · Göktürk 2,35-2,8 · ip dinginleşir 3,45 · bekleme döngüsü 3,8 sn'de başlar
+
+kaynak/
+  kucuk-ikonlar.py    16, 22 ve 24 piksellik ikonları piksel ızgarasından üreten betik
+                      (python3 kucuk-ikonlar.py <çıktı-klasörü>)
+  acilis.py           Açılış animasyonunun SVG ve HTML'ini üretir; zaman çizelgesi, yerleşim ve
+                      renkler betiğin başında (python3 acilis.py <çıktı-klasörü>)
+  acilis-video.js     SVG'den MP4 ya da tek tek PNG kareler döker (Node.js, Chrome, ffmpeg,
+                      puppeteer-core gerekir). puppeteer-core'u bu klasörün dışına kurun:
+                        mkdir -p ~/yurt-araclar && cd ~/yurt-araclar && npm install puppeteer-core
+                      Betik onu ~/yurt-araclar'da ya da YURT_ARACLAR değişkenindeki yolda arar.
+                        node acilis-video.js yurt-acilis.svg --video yurt-acilis.mp4 3.8 30
+                        node acilis-video.js yurt-acilis.svg --video yurt-bekleme.mp4 3.2 30 3.8
+                        node acilis-video.js yurt-acilis.svg --cikis yurt-cikis.mp4 30
+                        node acilis-video.js yurt-acilis.svg kareler 2.2 5.8
+
+Renkler
+  Koyu #2B2420 · Açık #F3EEE5
+  Turkuaz #41B4CE: koyu zeminde (karşıtlık 6.3:1); animasyonda Göktürk yazısı, okun izi ve parıltı
+  Koyu turkuaz #237386: açık zeminde (karşıtlık 4.7:1). Aynı ton, yalnızca koyulaştırılmış hâli
+
+Notlar
+- Yayın kavisi ve Göktürk harfleri Noto Sans Old Turkic yazı tipinden, "Yurt" yazısı Oxanium Bold'dan
+  alınmış çizimlerdir. İkisi de SIL Open Font License ile dağıtılır.
+- Göktürk yazısı sağdan sola yazılır ve okunur. "yurt" kelimesinin harfleri, okuma sırasıyla:
+  y (𐰖, kalın y), u (𐰆), r (𐰺, kalın r), t (𐱃, kalın t). Bu yüzden gokturk dosyalarında y harfi
+  en sağda, t harfi en solda durur; soldan sağa bakıldığında sıra t, r, u, y olur. Dosyalardaki
+  sıra doğrudur.
+- Göktürk harfleri düz metinde yan yana yazıldığında görünen sıra programa göre değişir: çift
+  yönlü metni destekleyen düzenleyiciler harfleri sağdan sola dizer, desteklemeyenler (çoğu
+  uçbirim) soldan sağa. Bu not o yüzden harfleri tek tek, Latin karşılıklarıyla verir.
+- #41B4CE açık zeminde yalnızca 2.1:1 karşıtlık verir ve okunmaz; açık zeminde her zaman koyu turkuazı
+  (#237386, *-turkuaz-koyu dosyaları) kullanın. İki renk de WCAG AA eşiğini (4.5:1) kendi zemininde geçer.
+- 16, 22 ve 24 piksellik ikonlar büyük çizimin küçültülmesi değildir: her piksel elle yerleştirilmiştir.
+  Yay 2-3 piksel kalın, ip 1 piksel; kenar yumuşatma yoktur. Bu boylarda büyük SVG'yi değil,
+  boya özel *-16/22/24.svg dosyalarını kullanın (örneğin hicolor/16x16/apps/ altına). 22 ve 24
+  piksellik uygulama simgesindeki yay, 16 piksellik panel çizimiyle aynıdır.
+- Animasyonun zemini saf siyahtır (#000000). Ok, logodaki ipin gerildiği noktadan çıkar; yazının
+  belirme zamanı okun hızından hesaplanır, hızı değiştirince yazı da birlikte kayar.
+- "Hareketi azalt" ayarı açık olan sistemlerde SVG ve HTML animasyonu oynamaz, doğrudan son kare (logo) görünür.

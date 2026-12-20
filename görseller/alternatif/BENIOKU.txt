@@ -1,0 +1,47 @@
+Yurt - alternatif tasarımlar
+============================
+
+Ana logo olarak seçilmeyen fikirler ve alternatif açılış animasyonu. Seçilen logo (gerili yay)
+ve mevcut açılış animasyonu ../marka/ klasöründedir.
+
+acilis-murekkep/
+  "Kurulum" açılış animasyonu (üzerinde çalışılan sürüm). Yapay zekâyla üretilmiş mürekkep ve
+  suluboya çizimi (bozkırda Türk yurdu) WebGL ile canlandırıldı: çimenler rüzgârla dalgalanır,
+  bulutlar akar. Logodaki yaydan atılan ok yazının üstünden geçerken yazılar belirir; duman ve
+  yıldız onlarla başlar. HTML, MP4, afiş, pano ve kaynaklar.
+  Ayrıntılar: acilis-murekkep/BENIOKU.txt
+
+sahne-denemeleri/
+  figma-murekkep-yurt.png: animasyonun özgün çizimi (Figma, gpt-image-2.5).
+
+siluet/
+  Fikir 4, yandan yurt silüeti. Anlaşılması en kolay fikir, ama çadır ya da kamp simgesine
+  en çok benzeyen de bu olduğu için ana logo olmadı.
+  yurt-siluet.svg          Dolu silüet: kubbe, duvar, kapı ve tünlük
+  yurt-siluet-kerege.svg   Çizgi çizim, duvarda kerege (kafes) örgüsü
+  yurt-siluet-ocak.svg     Dolu silüet ve tünlükten yükselen duman
+  *-acik.svg               Koyu zemin için açık renkli hâlleri
+  png/                     64, 256 ve 1024 piksel, saydam zeminli
+  Kerege çizimi küçük boylarda okunmaz; 64 pikselin altında dolu silüeti kullanın.
+
+taslaklar/
+  Logo çalışmasının tasarım projesi: tüm fikirlerin yan yana durduğu tuval.
+    Main.dc.html           Fikir 1, yukarıdan şanırak
+    Fikir2-Y.dc.html       Fikir 2, Y harfli şanırak
+    Fikir3-Damga.dc.html   Fikir 3, Göktürk damgası
+    Fikir3-Yay.dc.html     Fikir 3, gerili yay (seçilen)
+    Fikir4-Siluet.dc.html  Fikir 4, yandan silüet
+    Ekler.dc.html          Logonun çevresi
+    Acilis.dc.html         Açılış ekranı: harf yaya dönüşür
+    YaziTipi.dc.html       Latin yazı tipi adayları
+    canvas.json            Tuvalin düzeni; _runtime/ sayfaları çalıştıran kod
+  Sayfaları görmek için bu klasörde bir yerel sunucu başlatın (python3 -I -m http.server)
+  ve .dc.html dosyasını onun üzerinden açın; doğrudan açınca betikler engellenebilir.
+  Tuval, marka paketiyle eşitlendi (15 Aralık 2026):
+  - Fikir3-Yay: 16 ve 24 piksellik önizlemeler paketteki piksele oturtulmuş çizimleri gösterir.
+  - Ekler: renk paletinde turkuaz (#41B4CE) ve koyu turkuaz (#237386) var; paneldeki
+    başlangıç düğmesinde Y'li şanırak yerine 22 piksellik gerili yay duruyor.
+  - Acilis: animasyona paketteki turkuaz Göktürk deseni eklendi.
+  - Tüm sayfalar: mürekkep rengi seçeneklerine koyu turkuaz eklendi.
+  Elenen fikirlerin (Fikir 1, 2, 4 ve damga) sayfalarındaki küçük boylar vektörün
+  küçültülmüş hâlidir; bu fikirler için piksel çizimi yapılmadı.

@@ -1,0 +1,59 @@
+Yurt - "Kurulum" açılış animasyonu, mürekkep sürümü
+==================================================
+
+Kâğıda mürekkep ve hafif turkuaz suluboyayla çizilmiş bozkırda Kazak–Kırgız tipi bir Türk yurdu
+durur; çimenler rüzgârla dalgalanır, bulutlar yavaşça akar. Gökte logodaki yay çizilir, gerilir ve oku bırakır; ok yazının üstünden geçerken "Yurt"
+belirir, ardından Göktürk yazısı sağdan sola gelir. Yazılar belirmeye başladığı anda tünlükten
+duman yükselir ve Demir Kazık parlar.
+
+Dosyalar
+  kurulum-murekkep.html  Canlı sürüm; görseller içine gömülü, tek dosya, internet gerekmez (WebGL2)
+  kurulum-murekkep.mp4   1920x1080, 30 kare/sn, 7,2 sn
+  afis.jpg               Son kare
+  pano.jpg               12 karelik hikâye panosu
+  kaynak/                Yeniden üretmek için gereken her şey (aşağıya bakın)
+
+Görseller nereden geldi
+  Çizimler yapay zekâ ile üretildi (Figma: gpt-image-2.5; Canva: düzenleme). Özgün dosyalar:
+  ../sahne-denemeleri/
+    figma-murekkep-yurt.png        yurtlu sahne
+    (boş bozkır: aynı sahneden yurdu sildirerek Canva'da üretildi; kaynak/img/bozkir.webp.
+     Gökyüzünün kayan katmanı ve duman yükselmeden önceki boş gök buradan gelir.)
+
+Hikâye
+  0,1-1,8 sn   Boş kâğıt; yurtlu manzara ufuktan dışa doğru önce mürekkep, sonra suluboya olarak
+               çizilir. Yurt sabittir.
+  1,7-2,35 sn  Gökte logonun yayı mürekkeple çizilir
+  2,25-3,15 sn İp takılır, ok yerleşir, ip gerilir (logodaki gergin yay biçimi)
+  3,35 sn      Ok bırakılır; ip titreşir, sonra logodaki gergin hâline döner
+  ~3,4-3,7 sn  Ok "Yurt" yazısının üstünden geçer; harfler okun ucu geçtikçe belirir, ıslak
+               mürekkep bir an turkuaz parlar. Ardında turkuaz suluboya izi kalır.
+  ~3,7-4,3 sn  Göktürk yazısı sağdan sola (okuma yönünde) belirir
+  ~3,4-5,1 sn  Yazılar belirmeye başladığı anda tünlükten duman yükselir; Demir Kazık parlar
+  7,2 sn       Son kare (canlı sürümde 2,5 sn bekleyip başa döner)
+
+Teknik
+  - Arka plan WebGL2 gölgelendiricisinde birleştirilir: yurtlu sahne, boş bozkır ve duman maskesi.
+    Açılım haritaları gürültüyle bozulmuş uzaklık alanlarıdır; koyu pikseller (mürekkep çizgileri)
+    renkten önce görünür, boyanın ilerleyen kenarında pigment koyulaşır.
+  - Çimen: soldan sağa ilerleyen rüzgâr dalgaları otları eğer ve üzerlerinde bir ışık gezdirir;
+    tek tek saplar titrer, etki öne doğru güçlenir.
+  - Gökyüzü: bulutlar sağa akar (yüksektekiler daha hızlı) ve gürültüyle yavaşça şekil değiştirir.
+    Kayma boş bozkır görselinden yapılır; görseldeki yıldız gökten silinir ve 2B katmanda sabit
+    çizilir, böylece yıldız yerinde kalır.
+  - Yurt ve duman için piksel hassas maskeler iki görselin farkından çıkarıldı (kaynak/maske.py):
+    yurt hiç kımıldamaz, duman yalnızca kendi açık pikselleriyle ve kıvrılarak görünür.
+  - Kamera yavaşça yaklaşır.
+  - Logo, yay, ip, ok, iz ve yıldız 2B tuvalde çizilir. Logo ../../marka/ paketindeki yolların
+    kendisidir; açık zeminde koyu (#2B2420) ve koyu turkuaz (#237386). Ok logodaki ipin gerildiği
+    noktadan (yay yolunda -30, 359) çıkar; yazı ve dumanın zamanı okun hızından hesaplanır.
+
+Bilinen sınırlar
+  - Çizimlerin özgün çözünürlüğü 1536x864; 1080p'ye büyütüldü.
+  - Görseller yapay zekâ ürünüdür; marka kullanımında lisans koşullarını (Figma, Canva) kontrol edin.
+
+Yeniden üretme
+  Gerekenler: Python 3 (maske için numpy, scipy, Pillow), Node.js, Google Chrome, ffmpeg, puppeteer-core.
+    python3 kaynak/insa.py          (kaynak/ içinde çalıştırın) kaynak.html + img/ -> kurulum-murekkep.html
+    node kaynak/disa-aktar.js kurulum-murekkep.html --video kurulum-murekkep.mp4 30
+  Tek bir anı görmek için: kurulum-murekkep.html?t=3.5

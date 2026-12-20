@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yurt — Kurulum (mürekkep)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #F3EEE5; overflow: hidden; }
+  #c { position: absolute; inset: 0; margin: auto; width: 100vw; height: 56.25vw; max-height: 100vh; max-width: 177.78vh; display: block; }
+  img { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<img id="i-bozkir" src="{{bozkir}}"><img id="i-yurt" src="{{yurt}}"><img id="i-maske" src="{{maske}}">
+<script>
+'use strict';
+/* Yurt — "Kurulum" mürekkep sürümü.
+   Görseller: yapay zekâ ile üretilmiş mürekkep–gravür çizimleri (bozkır, yurt).
+   Hareket: WebGL ile katman açılımı (mürekkep önce, suluboya sonra), 2B tuvalde logo, yaydan atılan ok ve iz.
+   Her kare zamanın saf işlevidir: renderAt(t). */
+const W = 1920, H = 1080, DUR = 7.2;
+const q = new URLSearchParams(location.search), CAPTURE = q.has('capture');
+const T = {
+  reveal0: .1, reveal1: 1.8,           // yurtlu bozkır kâğıda çizilir (yurt sabit)
+  veil0: 1.5,                          // logonun arkası açılır
+  bow0: 1.7, bow1: 2.35,               // logodaki yay çizilir
+  str0: 2.25, arrow0: 2.45,            // ip takılır, ok yerleşir
+  draw0: 2.6, draw1: 3.15,             // ip gerilir
+  release: 3.35,                       // ok bırakılır; yazı, duman ve yıldız zamanları aşağıda hesaplanır
+};
+const PAPER = [248, 238, 217];
+const STAR = [790, 48];
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = x => x * x * (3 - 2 * x), easeOut = x => 1 - Math.pow(1 - x, 3), easeIn = x => x * x * x;
+const lerp = (a, b, k) => a + (b - a) * k;
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const img = id => document.getElementById('i-' + id);
+
+/* ---------------- WebGL: kâğıt, bozkır, yurt ---------------- */
+const gcv = document.createElement('canvas'); gcv.width = W; gcv.height = H;
+const gl = gcv.getContext('webgl2', { preserveDrawingBuffer: true, premultipliedAlpha: false });
+const VS = `#version 300 es
+in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
+const FS = `#version 300 es
+precision highp float;
+uniform sampler2D uPlate, uYurt, uMask;
+uniform float t, zoom, gP, gL, sP;
+out vec4 o;
+float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+  return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 5; i++){ s += a*n(p); p *= 2.03; a *= .5; } return s; }
+float lum(vec3 c){ return dot(c, vec3(.299, .587, .114)); }
+void main(){
+  vec2 uv = vec2(gl_FragCoord.x / ${W}., 1. - gl_FragCoord.y / ${H}.);
+  vec2 c = vec2(.5, .56); uv = c + (uv - c) / zoom;
+  vec3 P = vec3(${PAPER.map(v => (v / 255).toFixed(4)).join(',')});
+  vec4 m = texture(uMask, uv);
+  float M = m.b;                                                   // yurdun kendisi (piksel hassas)
+  float S = m.g;                                                   // duman bölgesi
+  // çimen: soldan sağa ilerleyen rüzgâr dalgaları; öne doğru güçlenir, yurdu oynatmaz
+  float grassW = smoothstep(.55, .72, uv.y) * (1. - M);
+  float depth = smoothstep(.55, 1., uv.y);
+  float gust = .5 + .5 * sin(uv.x * 7. - t * 2.4 + uv.y * 3. + (fbm(uv * vec2(2.5, 6.) + vec2(t * .25, 0.)) - .5) * 5.);
+  gust = gust * gust;
+  float flick = n(vec2(uv.x * 140., uv.y * 22.) + vec2(t * 3.5, 0.)) - .5;          // tek tek sapların titremesi
+  vec2 gOff = vec2(gust * .011 + flick * .0028, -gust * .002) * mix(.25, 1., depth) * grassW;
+  // gökyüzü: bulutlar yavaşça sağa akar ve şekil değiştirir; yüksektekiler daha hızlı
+  float skyW = smoothstep(.41, .30, uv.y) * (1. - M);
+  vec2 warp = vec2(fbm(uv * 2.6 + vec2(t * .06, 0.)), fbm(uv * 2.6 + vec2(5.2, -t * .05))) - .5;
+  vec2 sOff = (vec2(-t * .0042 * (1. + (.4 - uv.y) * 2.2), 0.) + warp * .012) * skyW;
+  vec2 uw = uv + gOff + sOff;
+  // görseldeki yıldızı gökten sil (yıldız 2B katmanda sabit çizilir): yakınındaki gökle yamala
+  vec2 st = vec2(${(790 / 1920).toFixed(4)}, ${(48 / 1080).toFixed(4)});
+  float ds = length((uw - st) * vec2(1.78, 1.));
+  float yama = 1. - smoothstep(.018, .034, ds);
+  vec3 pl = mix(texture(uPlate, uw).rgb, texture(uPlate, uw + vec2(.06, .012)).rgb, yama);
+  vec3 yu = texture(uYurt, uv + gOff).rgb;                         // yurt kımıldamaz
+  // duman: yalnızca dumanın açık pikselleri, kıvrılarak
+  vec2 us = uv + vec2(sin(uv.y * 34. - t * 2.6) * .0022, 0.);
+  vec3 yuS = texture(uYurt, us).rgb, plS = texture(uPlate, us).rgb;
+  float k = smoothstep(.02, .10, lum(yuS) - lum(plS)) * smoothstep(.03, .05, length((us - st) * vec2(1.78, 1.)));
+  float rs = (.30 - uv.y) / .26 + (fbm(uv*vec2(20., 6.) + vec2(0., t)) - .5) * .25;
+  float sa = smoothstep(rs - .12, rs, sP);
+  vec3 scene = mix(pl, yu, M);
+  scene = mix(scene, yuS, S * sa * k);
+  scene *= 1. + .09 * (gust - .35) * grassW * mix(.5, 1., depth);    // rüzgârın otlarda gezen ışığı
+  // bütün manzara: boş kâğıttan çizilir
+  float rg = abs(uv.y - .37) * 1.25 + (fbm(uv*4.2 + 3.1) - .5) * .38 + .12;
+  float ga = smoothstep(rg - .07, rg, gP);
+  float gla = smoothstep(rg - .04, rg, gL);
+  float lnS = smoothstep(.48, .2, lum(scene));
+  float eG = exp(-pow((gP - rg) / .028, 2.));
+  vec3 col = mix(P, scene, ga);
+  col = mix(col, scene, gla * lnS * (1. - ga));
+  col *= 1. - .16 * eG * ga;
+  // kâğıt lifi
+  col *= .985 + .03 * n(gl_FragCoord.xy * .9);
+  o = vec4(col, 1.);
+}`;
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
+const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+const U = {}; for (const k of ['uPlate', 'uYurt', 'uMask', 't', 'zoom', 'gP', 'gL', 'sP']) U[k] = gl.getUniformLocation(prog, k);
+let texReady = false;
+function uploadTextures() {
+  [['bozkir', 'uPlate'], ['yurt', 'uYurt'], ['maske', 'uMask']].forEach(([id, u], i) => {
+    const tx = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img(id));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
+    gl.uniform1i(U[u], i);
+  });
+  texReady = true;
+}
+const zoomAt = t => 1 + .03 * ease(seg(t, 0, DUR));
+function drawGL(t) {
+  if (!texReady) uploadTextures();
+  const gp = lerp(-.08, 1.3, ease(seg(t, T.reveal0, T.reveal1)));
+  gl.uniform1f(U.t, t); gl.uniform1f(U.zoom, zoomAt(t));
+  gl.uniform1f(U.gP, gp); gl.uniform1f(U.gL, gp + .16);
+  gl.uniform1f(U.sP, lerp(-.1, 1.25, ease(seg(t, T.smoke0, T.smoke1))));
+  gl.viewport(0, 0, W, H); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+/* ---------------- yıldız ---------------- */
+function drawStar(t) {
+  // Demir Kazık: gökle birlikte kaymaz; hafifçe parıldar, yazılarla birlikte parlar
+  const base = ease(seg(t, .7, 1.4)) * (.9 + .1 * Math.sin(t * 3.1));
+  const f = Math.exp(-Math.pow((t - T.flare - .25) / .45, 2)) + .35 * seg(t, T.flare, T.flare + .6) * (.85 + .15 * Math.sin(t * 5));
+  if (base < .01) return;
+  const [x, y] = STAR, s = 1 + .8 * f;
+  ctx.save();
+  const g0 = ctx.createRadialGradient(x, y, 0, x, y, 26 * s); g0.addColorStop(0, `rgba(255,255,255,${.85 * base})`); g0.addColorStop(.3, `rgba(200,240,248,${.35 * base})`); g0.addColorStop(1, 'rgba(200,240,248,0)');
+  ctx.fillStyle = g0; ctx.fillRect(x - 40 * s, y - 40 * s, 80 * s, 80 * s);
+  ctx.fillStyle = `rgba(255,255,255,${base})`;
+  for (const [ang, L, w] of [[0, 30, 2.2], [Math.PI / 2, 30, 2.2], [Math.PI / 4, 11, 1.4], [-Math.PI / 4, 11, 1.4]]) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(-L * s, 0); ctx.lineTo(0, -w); ctx.lineTo(L * s, 0); ctx.lineTo(0, w); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  if (f > .01) { ctx.globalCompositeOperation = 'screen';
+    const g = ctx.createRadialGradient(x, y, 0, x, y, 90 * f + 10); g.addColorStop(0, `rgba(255,255,250,${.9 * f})`); g.addColorStop(.25, `rgba(150,225,240,${.45 * f})`); g.addColorStop(1, 'rgba(65,180,206,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - 120, y - 120, 240, 240);
+    ctx.strokeStyle = `rgba(255,255,255,${.8 * f})`; ctx.lineWidth = 1.5;
+    for (const [dx, dy, L] of [[1, 0, 110], [0, 1, 70], [.7, .7, 30], [.7, -.7, 30]]) { ctx.beginPath(); ctx.moveTo(x - dx * L * f, y - dy * L * f); ctx.lineTo(x + dx * L * f, y + dy * L * f); ctx.stroke(); } }
+  ctx.restore();
+}
+
+/* ---------------- logo + yaydan atılan ok ---------------- */
+// marka/ paketindeki yollar
+const BOW_ARC = new Path2D('M172 700 Q802 359 172 18');
+const LATIN = [[4.00, 'M18 663 35 690H158L308 397L458 690H581L598 663L380 244V0H236V244Z'], [45.07, 'M68 162V528H206V152Q206 120 238 120H384V528H522V0H230Q68 0 68 162Z'], [84.67, 'M68 0V460Q105 528 210 528H318L378 483V408H247Q217 408 206 393V0Z'], [111.60, 'M68 162V690H206V528H378V408H206V152Q206 120 238 120H388V45L328 0H230Q68 0 68 162Z']].map(([x, d]) => [x, new Path2D(d)]);
+const GOKTURK = [[0.97, 'M279 0 71 228 279 434V608L89 453L45 517L324 742L603 517L559 453L369 608V434L577 228L369 0ZM324 76 464 226 324 368 184 226Z'], [45.56, 'M416 0V417L141 259L87 304Q106 349 116.0 397.0Q126 445 126 499Q126 609 60 714H155Q181 666 197.0 615.5Q213 565 213 504Q213 478 210.0 444.5Q207 411 196 381L416 509V714H506V0Z'], [80.92, 'M100 0V65Q100 107 105.0 142.0Q110 177 126.0 210.0Q142 243 173.0 278.5Q204 314 256 357Q204 400 173.0 435.5Q142 471 126.0 504.0Q110 537 105.0 572.0Q100 607 100 649V714H190V667Q190 622 195.0 588.5Q200 555 219.0 523.0Q238 491 278.0 452.0Q318 413 387 357Q318 301 278.0 262.0Q238 223 219.0 191.0Q200 159 195.0 125.5Q190 92 190 47V0Z'], [108.26, 'M165 -6 100 23V692L163 724Q275 680 357.5 625.5Q440 571 485.5 505.5Q531 440 531 361Q531 294 488.0 227.5Q445 161 363.0 101.0Q281 41 165 -6ZM190 95Q234 115 278.5 142.5Q323 170 360.0 204.0Q397 238 419.0 277.0Q441 316 441 359Q441 429 379.5 496.5Q318 564 190 622Z']].map(([x, d]) => [x, new Path2D(d)]);
+const INK = '#2B2420', TEAL = '#237386';
+// yerleşim (marka kilidiyle aynı oranlar)
+const L = (() => { const cx = 1440, cy = 215, m = 1.9, bowW = 100 * m, ts = 2.6, textW = 143.9 * ts, gap = 16;
+  const x0 = cx - (bowW + gap + textW) / 2, lx = x0 + bowW + gap;
+  const bx = x0 + m * 22.6, by = cy - 50 * m - 6 + m * 89.34, bs = m * .109589;      // yay yolu -> ekran
+  return { cx, cy, m, ts, x0, lx, textEnd: lx + textW, bx, by, bs, P: (px, py) => [bx + bs * px, by - bs * py] }; })();
+const ARROW_LEN = 128;
+const NOCK_REST = 172, NOCK_DRAWN = -30;          // ipin dinlenme ve gerilmiş hâli (yay yolu birimi)
+const V0 = 1150, ACC = 900;                       // okun hızı (piksel/sn) ve ivmesi
+const tipAt = t => { const d = Math.max(0, t - T.release); return L.P(NOCK_DRAWN, 359)[0] + ARROW_LEN + V0 * d + ACC * d * d; };
+const timeAtX = x => { const a = ACC, b = V0, c = L.P(NOCK_DRAWN, 359)[0] + ARROW_LEN - x; return T.release + (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a); };
+T.text0 = timeAtX(L.lx);                          // ok yazıya değdi: yazı, duman ve yıldız başlar
+T.text1 = timeAtX(L.textEnd);
+T.smoke0 = T.text0; T.smoke1 = T.text0 + 1.7; T.flare = T.text0 + 1.45;
+function nockAt(t) {                              // ipin orta noktası (yay yolu birimi)
+  if (t < T.draw0) return NOCK_REST;
+  if (t < T.release) return lerp(NOCK_REST, NOCK_DRAWN, easeOut(seg(t, T.draw0, T.draw1)));
+  const d = t - T.release;
+  const snap = NOCK_REST + (NOCK_DRAWN - NOCK_REST) * Math.exp(-d * 13) * Math.cos(d * 46);   // bırakınca titreşir
+  return lerp(snap, NOCK_DRAWN, ease(seg(t, T.release + .7, T.release + 1.5)));             // sonra logodaki gergin hâline döner
+}
+function drawArrowShape(x, y, len, a = 1) {       // ok, ucu (x, y) noktasında, sağa bakar
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y);
+  ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-len, 0); ctx.lineTo(-12, 0); ctx.stroke();
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(-18, -8); ctx.lineTo(-13, 0); ctx.lineTo(-18, 8); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#9E3B2E'; ctx.beginPath(); ctx.moveTo(-len + 4, 0); ctx.lineTo(-len - 10, -11); ctx.lineTo(-len + 24, -2); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = TEAL; ctx.beginPath(); ctx.moveTo(-len + 4, 0); ctx.lineTo(-len - 10, 11); ctx.lineTo(-len + 24, 2); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function drawLogo(t) {
+  if (t < T.veil0) return;
+  const { cx, cy, m, ts } = L;
+  // logonun arkası: suluboyanın yıkanıp kâğıdın göründüğü yumuşak bir leke
+  const v = ease(seg(t, T.veil0, T.veil0 + 1)), r = mulberry(21);
+  ctx.save(); ctx.globalAlpha = v;
+  for (let i = 0; i < 34; i++) { const ang = r() * 6.283, d = r() * 150, rad = 70 + r() * 120;
+    const x = cx + Math.cos(ang) * d * 1.9, y = cy + 30 + Math.sin(ang) * d * .55;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, 'rgba(248,238,217,.11)'); g.addColorStop(1, 'rgba(248,238,217,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
+  ctx.restore();
+  // yay: gövde mürekkeple çizilir, sonra ip takılır
+  const pa = ease(seg(t, T.bow0, T.bow1)), sa = ease(seg(t, T.str0, T.str0 + .25));
+  ctx.save(); ctx.translate(L.bx, L.by); ctx.scale(L.bs, -L.bs);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK;
+  ctx.lineWidth = 88; ctx.setLineDash([1000 * pa, 2000]); ctx.stroke(BOW_ARC); ctx.setLineDash([]);
+  if (sa > 0) { const nx = nockAt(t); ctx.globalAlpha = sa; ctx.lineWidth = 30;
+    ctx.beginPath(); ctx.moveTo(172, 700); ctx.lineTo(nx, 359); ctx.lineTo(172, 18); ctx.stroke(); }
+  ctx.restore();
+  // ok: ipte bekler, bırakılınca yazının üstünden geçer
+  const [nx, ny] = L.P(nockAt(Math.min(t, T.release)), 359);
+  if (t >= T.arrow0 && t < T.release) drawArrowShape(nx + ARROW_LEN, ny, ARROW_LEN, ease(seg(t, T.arrow0, T.arrow0 + .2)));
+  const tip = tipAt(t);
+  if (t >= T.release) {
+    // turkuaz suluboya izi
+    const fade = 1 - seg(t, T.text1 + .2, T.text1 + 1.4);
+    if (fade > 0) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; const rr = mulberry(5), x0 = L.P(NOCK_DRAWN, 359)[0] + ARROW_LEN;
+      for (let x = x0; x < Math.min(tip - 30, W + 40); x += 5) { const age = t - timeAtX(x);
+        const a = fade * .26 * Math.exp(-age * 1.6) * (.6 + .4 * rr()), rad = 2 + 9 * (1 - Math.exp(-age * 3)) * (.6 + .8 * rr());
+        ctx.fillStyle = `rgba(65,180,206,${a})`; ctx.beginPath(); ctx.arc(x, ny + (rr() - .5) * 3, rad, 0, 6.283); ctx.fill(); }
+      ctx.restore(); }
+    if (tip < W + ARROW_LEN + 40) drawArrowShape(tip, ny, ARROW_LEN);
+  }
+  // Latin yazı: okun ucu geçtikçe belirir; ıslak mürekkep bir an turkuaz parlar
+  if (t >= T.text0 - .05) {
+    const reveal = tip - 18;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, reveal, H); ctx.clip();
+    ctx.translate(L.lx, cy + 26 - 55 * ts); ctx.scale(ts, ts);
+    LATIN.forEach(([x, p]) => {
+      const tx = L.lx + (x + 20) * ts, wet = clamp(1 - (t - timeAtX(tx)) / .6);
+      ctx.save(); ctx.translate(x, 55); ctx.scale(.06667, -.06667);
+      if (wet > 0) { ctx.shadowColor = `rgba(65,180,206,${.9 * wet})`; ctx.shadowBlur = 30 * wet; }
+      ctx.fillStyle = INK; ctx.fill(p); ctx.restore(); });
+    ctx.restore();
+  }
+  // Göktürk: ok yazıyı geçince sağdan sola belirir
+  const gs = .86, gw = 148 * gs, gx = cx - gw / 2, gy = cy + 84;
+  ctx.save(); ctx.translate(gx, gy); ctx.scale(gs, gs);
+  for (let i = 3; i >= 0; i--) { const order = 3 - i, a = easeOut(seg(t, T.text1 + order * .13, T.text1 + .45 + order * .13)); if (a <= 0) continue;
+    const [x, p] = GOKTURK[i]; ctx.save(); ctx.globalAlpha = a; ctx.translate(x, 57 + (1 - a) * 6); ctx.scale(.06739, -.06739); ctx.fillStyle = TEAL; ctx.fill(p); ctx.restore(); }
+  ctx.restore();
+}
+
+/* ---------------- kare ---------------- */
+function renderAt(t) {
+  drawGL(t);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(gcv, 0, 0);
+  const z = zoomAt(t); ctx.translate(960, H * .56); ctx.scale(z, z); ctx.translate(-960, -H * .56);
+  drawStar(t);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  drawLogo(t);
+  // kenar kararması: eski kâğıt
+  const g = ctx.createRadialGradient(960, 560, 520, 960, 560, 1200); g.addColorStop(0, 'rgba(90,70,50,0)'); g.addColorStop(1, 'rgba(90,70,50,.28)');
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+}
+
+/* ---------------- oynatma ---------------- */
+function start() {
+  if (q.has('t')) { renderAt(+q.get('t')); return; }
+  if (CAPTURE) { renderAt(0); return; }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { renderAt(DUR); return; }
+  const HOLD = 2.5; let t0 = performance.now();
+  const loop = now => { const t = ((now - t0) / 1000) % (DUR + HOLD); renderAt(Math.min(t, DUR)); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+window.addEventListener('load', start);
+</script>
+</body>
+</html>
