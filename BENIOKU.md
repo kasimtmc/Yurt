@@ -8,9 +8,12 @@ Nerede kalındığı, verilen kararlar ve sıradaki işler: [DEVIR.md](DEVIR.md)
 ## Klasörler
 
 ```
-belgeler/
-  Yurt bileşenleri.xlsx     Masaüstü bileşenlerinin adları (Tamga, Yula, Ocak, Sandık...) ve durumları
-görseller/
+planlar/                    Uygulama planları
+Tasarım/
+  sistem/                   İlk ISO tasarım belgesi (+ ekler), compositor seçenekleri ve
+                            Yurt bileşenleri.xlsx (Tamga, Yula, Ocak, Sandık... adları ve durumları)
+  tasarim-cizgisi/          Yurt tasarım çizgisi: bütün uygulamaların ortak tasarım dili
+                            (yurt-tasarim-cizgisi.md), örnek penceresi ve Android zeminleri (gorseller/)
   marka/                    Seçilen logo (gerili yay) ve tüm kullanım dosyaları; açılış animasyonu
                             (siyah zemin: açılış, bekleme döngüsü, D'nin panel simgesine uçtuğu
                             çıkış) ve onu üreten betikler. Ayrıntılar: BENIOKU.txt
@@ -19,6 +22,7 @@ görseller/
                             bozkır sahneli "Kurulum" açılış animasyonu (mürekkep sürümü)
   duvar-kagitlari/          Bozkır ve göl temalı 2560x1440 duvar kağıtları
   ilham/                    Görsel ilham ve referans kaynakları
+  ikonlar/                  Ortak ikonlar: coolicons bulk-round (MIT), her uygulama gerekenini kopyalar
 ```
 
 ## Renkler

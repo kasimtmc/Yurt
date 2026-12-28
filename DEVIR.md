@@ -15,12 +15,14 @@ O zamana kadar bu klasörde yalnızca kimlik (marka) ve planlama çalışmaları
 
 | Alan | Durum |
 |---|---|
-| Logo, ikonlar, yazı, yatay kilitler | Bitti (`görseller/marka/`) |
+| Logo, ikonlar, yazı, yatay kilitler | Bitti (`Tasarım/marka/`) |
 | Açılış animasyonu (açılış + bekleme döngüsü + panele çıkış) | Bitti; panelin asıl konumu bekleniyor |
 | Mürekkep/suluboya sahneli "Kurulum" animasyonu | Bitti, alternatif olarak saklanıyor |
-| Duvar kağıtları | Birkaç aday var (`görseller/duvar-kagitlari/`) |
-| Masaüstü bileşen adları | Tabloda (`belgeler/Yurt bileşenleri.xlsx`) |
-| Dağıtım kodu | Başlamadı, kompozr bekleniyor |
+| Duvar kağıtları | Birkaç aday var (`Tasarım/duvar-kagitlari/`) |
+| Masaüstü bileşen adları | Tabloda (`Tasarım/sistem/Yurt bileşenleri.xlsx`) |
+| Compositor | cosmic-comp seçildi (serbest pencereli; sonra Smithay ile kendi compositor'ımız). Deneme bulguları tasarım belgesinin §11'inde |
+| Plan 1 (cosmic denemesi + KompozR katman penceresi) | Bitti: KompozR'a `Window(…, layer)` API'si eklendi, `layer-window` dalı `31fc0796`, KompozR liderinin birleştirmesini bekliyor |
+| Dağıtım kodu | Başlamadı; sıradaki plan 2: Tamga ve Yula ilk sürüm |
 | Git | Depo var (`origin`: github.com/kasimtmc/Yurt). `main` yalnızca ilk commit'te (README.md); tüm çalışmalar `marka-ve-acilis` dalında commit edildi, henüz push edilmedi ve `main`'e birleştirilmedi |
 
 ## 2. Klasör haritası
@@ -29,12 +31,16 @@ O zamana kadar bu klasörde yalnızca kimlik (marka) ve planlama çalışmaları
 BENIOKU.md                  Projeye genel bakış, renk tablosu
 DEVIR.md                    Bu belge
 README.md                   GitHub için tek satırlık başlık
-belgeler/
-  Yurt bileşenleri.xlsx     Masaüstü bileşenleri (Tamga, Yula, Ocak, Sandık...) ve durumları
-görseller/
+planlar/                    Uygulama planları (ajanların görev görev izlediği belgeler)
+Tasarım/                    Bütün tasarım işleri ve tasarım belgeleri
+  sistem/                   Dağıtımın tasarımı: ilk ISO tasarım belgesi (+ ekler/ ekran görüntüleri),
+                            compositor seçenekleri, Yurt bileşenleri.xlsx (Tamga, Yula, Ocak, Sandık...)
+  tasarim-cizgisi/          Uygulamaların ortak tasarım dili (yurt-tasarim-cizgisi.md) ve örnek
+                            görseller (gorseller/)
   marka/                    SEÇİLEN marka: logo, ikon, yazı, yatay, animasyon, kaynak betikler
                             -> marka/BENIOKU.txt
   yurt-marka.zip            marka/ klasörünün arşivi (marka/ her değiştiğinde yeniden üretilmeli)
+  ikonlar/                  Ortak ikonlar: coolicons bulk-round (MIT), her uygulama gerekenini kopyalar
   alternatif/               Seçilmeyen logo fikirleri, tasarım tuvali, mürekkep sahneli animasyon
                             -> alternatif/BENIOKU.txt, alternatif/acilis-murekkep/BENIOKU.txt
   duvar-kagitlari/          Bozkır ve göl temalı görseller
@@ -68,7 +74,7 @@ görseller/
 
 ## 4. Açılış animasyonu (marka): nasıl çalışır, nasıl bağlanır
 
-Dosyalar `görseller/marka/animasyon/`, kaynak `görseller/marka/kaynak/acilis.py`.
+Dosyalar `Tasarım/marka/animasyon/`, kaynak `Tasarım/marka/kaynak/acilis.py`.
 Tek kaynak bu betik: SVG'yi ve onu saran HTML'i o üretir. Elle SVG düzenlemeyin, betiği değiştirip
 yeniden üretin.
 
@@ -113,7 +119,7 @@ mkdir -p ~/yurt-araclar && cd ~/yurt-araclar && npm install puppeteer-core
 ```
 
 ```bash
-cd "/mnt/Data/Project Yurt/görseller/marka/kaynak"
+cd "/mnt/Data/Project Yurt/Tasarım/marka/kaynak"
 python3 acilis.py ../animasyon
 node acilis-video.js ../animasyon/yurt-acilis.svg --video ../animasyon/yurt-acilis.mp4 3.8 30
 node acilis-video.js ../animasyon/yurt-acilis.svg --video ../animasyon/yurt-bekleme.mp4 3.2 30 3.8
@@ -124,7 +130,7 @@ node acilis-video.js ../animasyon/yurt-acilis.svg /tmp/kareler 2.2 5.0   # tek t
 Sonra zip'i yeniden üretin (sistemde `zip` komutu yok, Python kullanılır):
 
 ```bash
-cd "/mnt/Data/Project Yurt/görseller" && python3 -c "
+cd "/mnt/Data/Project Yurt/Tasarım" && python3 -c "
 import zipfile, os
 with zipfile.ZipFile('yurt-marka.zip', 'w', zipfile.ZIP_DEFLATED) as z:
     for r, d, f in os.walk('marka'):
@@ -156,10 +162,18 @@ okun hızı (`V0`, `ACC`; yazının belirme zamanı bundan hesaplanır), yerleş
 6. **Denenmemiş ortamlar:** animasyonlar yalnızca Chrome'da (headless dahil) denendi; Firefox ve
    gerçek donanımda denenmedi.
 
+7. **cosmic-comp yaması:** KompozR uygulamaları çerçevesiz açılınca cosmic başlık çizmiyor ama turkuaz odak
+   çizgisini yine çiziyor (bkz. `Tasarım/sistem/ekler/cosmic-ic-ice-katman-paneli.png`). Kapatan bir ayar
+   bulunamadı; plan 4'teki yamalı cosmic-comp paketine girecek. Bulanıklık (ext-background-effect) iç içe
+   oturumda görünmedi; gerçek bir TTY oturumunda yeniden denenmeli.
+8. **Sıradaki planlar:** plan 2 Tamga ve Yula ilk sürüm (`yurt-kabuk` ile), plan 3 dört uygulamaya Yurt'ta kendi
+   çerçeveleri, plan 4 PKGBUILD'ler ve yerel depo, plan 5 archiso profili, plan 6 Plymouth teması
+   (`planlar/2026-12-28-plan-1-…md` sonundaki liste).
+
 ## 6. Diğer notlar
 
 - Mürekkep sahneli animasyonun yeniden üretimi için ek gerekenler (numpy, scipy, Pillow) ve
-  adımlar: `görseller/alternatif/acilis-murekkep/BENIOKU.txt`.
+  adımlar: `Tasarım/alternatif/acilis-murekkep/BENIOKU.txt`.
 - Tasarım tuvali (`alternatif/taslaklar/*.dc.html`) doğrudan açılınca betikler engellenebilir;
   klasörde `python3 -I -m http.server` ile açın.
 - Claude'un kalıcı belleği `~/.claude/projects/-mnt-Data-Project-Yurt/memory/` altında; proje
