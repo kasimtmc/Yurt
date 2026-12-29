@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Yurt'e ait yer tutucu (cosmic-protocols'tan değil). COSMIC toplevel XML'leri
+     (kullanımdan kalkmış olaylarda) zcosmic_workspace_handle_v1 türüne başvurur;
+     bağların derlenebilmesi için yalnızca bu adı taşıyan boş bir arayüz tanımlar.
+     Yurt bu arayüzü hiç bağlamaz ya da kullanmaz. -->
+<protocol name="yurt_cosmic_workspace_yer_tutucu">
+  <interface name="zcosmic_workspace_handle_v1" version="1">
+    <description summary="yer tutucu">Yalnızca tür çözümlemesi için.</description>
+  </interface>
+</protocol>
