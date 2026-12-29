@@ -191,3 +191,9 @@ Görüntü: `ekler/cosmic-ic-ice-sergi-raf.png`.
 - Tamga'nın açık pencereler listesi `ext-foreign-toplevel-list` ile okunur. Öne getirme ve küçültme bugün yalnızca `zcosmic_toplevel_manager_v1` ile yapılabiliyor. Bu protokol `yurt-kabuk`'ta değiştirilebilir bir katmanın arkasına konur.
 - Çalışma alanları için standart `ext-workspace` yeterli.
 - Odak çerçevesi ve (gerçek oturumda da yoksa) blur için yamalı cosmic-comp paketi büyük ihtimalle gerekecek.
+
+**Ek (29.12.2026): odak çerçevesi ayarla kapanıyor.** cosmic-comp'un `com.system76.CosmicComp` ayarında `active_hint`
+anahtarı var. `~/.config/cosmic/com.system76.CosmicComp/v1/active_hint` dosyasına `false` yazılınca turkuaz odak
+çerçevesi çizilmiyor (iç içe cosmic-comp 1.12.0'da Tını ile denendi, görüntü: `ekler/cosmic-odak-cizgisi-kapali.webp`).
+Yama gerekmez; ayar `yurt-oturum` paketine girer. Başlıkları zaten uygulamalar kendi çiziyor (Yurt pencere çerçevesi).
+Yamalı cosmic-comp ancak gerçek oturumda bulanıklık çalışmazsa gündeme gelir.

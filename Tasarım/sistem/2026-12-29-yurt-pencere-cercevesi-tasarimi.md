@@ -27,7 +27,7 @@ Tasarım çizgisindeki `pencere-ornegi.webp` bir görsel dil örneğidir, birebi
 - Sekmesi olmayan uygulamalara sekme eklemek. Sekme yalnızca gerçekten birden çok sekmesi olan uygulamada olur
   (Raf ve benzerleri); Tını, Sergi ve Konrul'da olmaz.
 - KDE, GNOME, Windows, macOS ve Android'de bir değişiklik. Oralarda sistemin çerçevesi kalır.
-- cosmic-comp'un turkuaz odak çerçevesi. O Plan 4'teki yamalı pakette kapanır.
+- cosmic-comp'un turkuaz odak çerçevesi. Yama gerekmiyor: `active_hint = false` ayarıyla kapanır (§10).
 - Uygulamaların KompozR sürümlerini birleştirmek. Her uygulama yalnızca bu bileşeni içeren sürüme geçer.
 
 **Karşı hedefler (çalışsa bile başarısızlık sayılır)**
@@ -160,8 +160,9 @@ yoktur (Yurt uygulaması kuralı).
 7. Açık ve koyu temada şerit okunuyor.
 8. Aynı uygulama Kasım'ın KDE oturumunda bugünkü gibi sistem çerçevesiyle açılıyor.
 
-Bilinen eksik: cosmic-comp etkin pencerenin çevresine turkuaz odak çerçevesini çizmeye devam eder. Bu Plan 4'ün
-yamasıyla kalkar; Plan 3'ün denemesinde başarısızlık sayılmaz.
+Bilinen eksik: cosmic-comp etkin pencerenin çevresine turkuaz odak çerçevesini çizmeye devam eder. Bu Plan 3'ün
+denemesinde başarısızlık sayılmaz. (29.12.2026: yama gerekmiyor; `com.system76.CosmicComp/v1/active_hint = false` ayarı
+kapatıyor, `2026-12-28-ilk-iso-tasarimi.md` §11 eki.)
 
 ### 10.1 Sonuçlar (29.12.2026)
 
