@@ -4,10 +4,20 @@ description = "Yurt'un başlatıcısı: uygulama arar ve açar; kutu, tam ekran 
 edition.workspace = true
 version.workspace = true
 license.workspace = true
+repository.workspace = true
 
 [[bin]]
 name = "yula"
 path = "src/main.rs"
+
+[package.metadata.kompoz]
+name = "Yula"
+id = "org.yurt.Yula"
+summary = "Yurt'un başlatıcısı"
+# AUR paketinin bakımcısı (plyGround uygulamalarının bildirimlerindeki gibi)
+maintainer = "Kasim Atmaca <kasim.atmaca@proton.me>"
+icons = ["../../Tasarım/marka/ikon/png/yurt-ikon-16.png", "../../Tasarım/marka/ikon/png/yurt-ikon-32.png", "../../Tasarım/marka/ikon/png/yurt-ikon-48.png", "../../Tasarım/marka/ikon/png/yurt-ikon-256.png"]
+categories = ["System", "Utility"]
 
 [dependencies]
 yurt-kabuk = { path = "../yurt-kabuk" }
