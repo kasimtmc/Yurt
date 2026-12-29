@@ -243,6 +243,31 @@ kısayolu) yönetici ile Kasım'ın yaptığı ek bir denemedir; Plan 2'yi bekle
 Otomatik testler: `.desktop` okuma ve süzme, arama sıralaması, Türkçe harf eşleşmesi, ayar dosyası okuma, pencere
 listesinin durum değişiklikleri (protokolden bağımsız katmanda, sahte bir kaynakla).
 
+### Deneme sonuçları (29.12.2026)
+
+İç içe cosmic-comp 1.12.0, `plan-2-tamga-yula` dalının release derlemesi. Sergi ve Raf derli olmadığı için kcalc ve
+KWrite kullanıldı. Tıklamalar ve tuşlar KompozR'ın `KOMPOZ_SCRIPT` betiğiyle (`sleep` ile süreye göre bekleyerek)
+verildi, pencere durumu `yurt-kabuk`'un kendi bağlantısıyla okundu; görünüşe Kasım baktı.
+
+1. **Geçti.** Şerit kenarlardan içeride; büyütülmüş KWrite şeridin altından başlıyor (Kasım baktı). Köşelerde kare
+   bulanıklık görünüyor: KompozR katman pencerelerinde köşe yarıçapını bulanıklık bölgesine yansıtmıyor; düzeltmesi
+   KompozR'ın `s20-layer-corners` dalında.
+2. **Geçti.** Açılan pencere listeye giriyor, kapanan düşüyor; başlıklar doğru, etkin olan vurgulu.
+3. **Geçti.** Etkin pencerenin düğmesi küçültüyor (düğme soluklaşıyor), küçültülmüşün düğmesi geri getirip öne alıyor,
+   başka bir pencerenin düğmesi onu etkin yapıyor.
+4. **Geçti.** Yurt simgesi Yula'yı açıp kapatıyor; Yula açıkken simge mavi. Bir denemede simge bir kez mavi olmadı,
+   üç tekrarda yeniden görülmedi.
+5. **Geçti** (Sergi yerine KWrite). "kwr" yazınca K Yaz kalıyor, Enter yeni bir KWrite açıyor, Yula kapanıyor.
+6. **Geçti.** Dışarı tıklama üç görünümde kapatıyor. Esc ilk denemede kapatmıyordu (odaktaki arama alanı tuşu
+   kullanıyordu); Yula artık Esc'yi kendisi karşılıyor ve üç görünümde kapatıyor.
+7. **Geçti.** `yula.toml`'daki üç değer bir sonraki açılışta o görünümü getiriyor; menü Yurt simgesinin hemen altında
+   açılıyor (Kasım baktı), kutu ikinci açılışta da tıklanabiliyor (Kasım baktı).
+8. **Geçti.** Saat dakika dönerken 07:06'dan 07:07'ye geçti.
+
+Notlar: Super kısayolu iç içe denemede sınanamadı (Super'i ana masaüstü tutuyor). kcalc'ın simgesi yalnızca breeze
+temasında olduğu için Tamga'da harfli kare çıkıyor (§7: hicolor ve ISO'nun teması). Yurt simgesi `yula`'yı PATH'te
+arar; denemede `target/release` PATH'e eklendi.
+
 ## 11. Uygulayıcıya bırakılanlar
 
 - Durum kanalının yolu (§8).
