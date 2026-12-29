@@ -6,12 +6,13 @@ pkgrel=1
 pkgdesc="Yurt masaüstü oturumu (cosmic-comp, Tamga, Yula)"
 arch=(any)
 url="https://github.com/kasimtmc/Yurt"
-license=(custom)
+license=(LicenseRef-Yurt)
 depends=(cosmic-comp tamga-bin yula-bin)
-source=(yurt-oturum oturum-ici yurt.desktop comp-active_hint comp-autotile kisayol-system_actions)
-sha256sums=(SKIP SKIP SKIP SKIP SKIP SKIP)
+source=(yurt-oturum oturum-ici yurt.desktop comp-active_hint comp-autotile kisayol-system_actions LICENSE)
+sha256sums=(SKIP SKIP SKIP SKIP SKIP SKIP SKIP)
 
 package() {
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 	install -Dm755 yurt-oturum "$pkgdir/usr/bin/yurt-oturum"
 	install -Dm755 oturum-ici "$pkgdir/usr/lib/yurt/oturum-ici"
 	install -Dm644 yurt.desktop "$pkgdir/usr/share/wayland-sessions/yurt.desktop"

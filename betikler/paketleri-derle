@@ -25,10 +25,64 @@ fi
 
 kullanici_olarak() { runuser -u "$kullanici" -- "$@"; }
 
+# Bir depoyu dalından $DERLEME/kaynak/<ad>'a klonlar ya da günceller; commit edilmemiş değişiklik girmez.
+klonla() {
+	local ad=$1 kaynak=$2 dal=$3 hedef=$DERLEME/kaynak/$1
+	if [[ -d $hedef/.git ]]; then
+		kullanici_olarak git -C "$hedef" fetch --quiet origin "$dal"
+		kullanici_olarak git -C "$hedef" reset --quiet --hard "origin/$dal"
+		kullanici_olarak git -C "$hedef" clean --quiet -fdx
+	else
+		kullanici_olarak git clone --quiet --branch "$dal" --single-branch "$kaynak" "$hedef"
+	fi
+	echo "kaynak: $kaynak, dal $dal, commit $(kullanici_olarak git -C "$hedef" rev-parse --short HEAD)"
+}
+
+# Depoya ekler; namcap hatası derlemeyi durdurur, uyarılar depo/namcap.txt'ye
+depoya_ekle() {
+	local paket denetim
+	for paket in "$@"; do
+		denetim=$(namcap "$paket" || true)
+		printf '%s\n' "$denetim" | sed "s|^|$(basename "$paket"): |" >>"$YURT/depo/namcap.txt"
+		if grep -q ' E: ' <<<"$denetim"; then
+			printf '%s\n' "$denetim" >&2
+			echo "namcap hatası: $(basename "$paket")" >&2
+			return 1
+		fi
+		kullanici_olarak cp "$paket" "$DEPO/"
+		kullanici_olarak repo-add --quiet -R "$DEPO/yurt.db.tar.zst" "$DEPO/$(basename "$paket")"
+	done
+}
+
+# Depodaki bir paketin en yeni dosyası (makechrootpkg -I için)
+depodaki() { ls -t "$DEPO"/"$1"-[0-9]*.pkg.tar.zst 2>/dev/null | head -1; }
+
+# Elle yazılmış PKGBUILD (paketler/<ad>), Yurt'un commit edilmiş klonundan
+elle_paketle() {
+	local ad=$1 dizin kur=() bagli
+	shift
+	klonla yurt "$YURT" marka-ve-acilis
+	dizin=$DERLEME/kaynak/yurt/paketler/$ad
+	if [[ $ad == yurt-marka ]]; then
+		kullanici_olarak git -C "$DERLEME/kaynak/yurt" archive --format=tar.gz -o "$dizin/marka.tar.gz" HEAD \
+			Tasarım/marka/logo Tasarım/marka/ikon Tasarım/duvar-kagitlari
+	fi
+	for bagli in "$@"; do
+		kur+=(-I "$(depodaki "$bagli")")
+	done
+	(cd "$dizin" && makechrootpkg -c -r "$CHROOT" "${kur[@]}")
+	depoya_ekle "$dizin"/"$ad"-*.pkg.tar.zst
+}
+
 derle() {
-	local ad=$1
-	echo "Paket yok: $ad" >&2
-	return 1
+	case $1 in
+	yurt-marka) elle_paketle yurt-marka ;;
+	yurt-oturum) elle_paketle yurt-oturum tamga-bin yula-bin ;;
+	*)
+		echo "Paket yok: $1" >&2
+		return 1
+		;;
+	esac
 }
 
 kullanici_olarak install -d "$DEPO" "$DERLEME/gunluk"
@@ -37,4 +91,5 @@ istenen=("$@")
 for ad in "${istenen[@]}"; do
 	echo "== $ad"
 	derle "$ad" 2>&1 | tee "$DERLEME/gunluk/$ad.log"
+	echo "== $ad: tamam"
 done

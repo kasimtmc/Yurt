@@ -1,0 +1,38 @@
+# Maintainer: Kasim Atmaca <kasim.atmaca@proton.me>
+# Yurt'un markası: logo, uygulama simgesi ve duvar kağıtları.
+# Kaynak (marka.tar.gz) Yurt deposunun commit edilmiş hâlinden üretilir: betikler/paketleri-derle onu
+# `git archive` ile bu klasöre koyar.
+pkgname=yurt-marka
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Yurt markası: logo, simge ve duvar kağıtları"
+arch=(any)
+url="https://github.com/kasimtmc/Yurt"
+license=(LicenseRef-Yurt)
+depends=(hicolor-icon-theme)
+source=(marka.tar.gz LICENSE)
+sha256sums=(SKIP SKIP)
+
+package() {
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+	cd "$srcdir/Tasarım"
+	install -Dm644 -t "$pkgdir/usr/share/yurt/logo" marka/logo/svg/*.svg marka/logo/png/*.png
+
+	local boy
+	for boy in 16 22 24 32 48 64 128 256 512 1024; do
+		install -Dm644 "marka/ikon/png/yurt-ikon-$boy.png" \
+			"$pkgdir/usr/share/icons/hicolor/${boy}x${boy}/apps/yurt.png"
+	done
+	install -Dm644 marka/ikon/svg/yurt-ikon.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/yurt.svg"
+
+	# (adlar ASCII'ye ve boşluksuza çevrilir: "Gün Doğumunda Bozkır Yurtları.png" → gun-dogumunda-bozkir-yurtlari.png)
+	local gorsel ad harf
+	for gorsel in duvar-kagitlari/*.{png,jpg}; do
+		ad=$(basename "$gorsel")
+		for harf in ç:c ğ:g ı:i ö:o ş:s ü:u Ç:c Ğ:g İ:i Ö:o Ş:s Ü:u; do
+			ad=${ad//${harf%%:*}/${harf##*:}}
+		done
+		ad=$(tr '[:upper:] _' '[:lower:]--' <<<"$ad")
+		install -Dm644 "$gorsel" "$pkgdir/usr/share/backgrounds/yurt/$ad"
+	done
+}
