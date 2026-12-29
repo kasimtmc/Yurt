@@ -14,18 +14,20 @@ pub fn ara<'a>(uygulamalar: &'a [Uygulama], sorgu: &str) -> Vec<&'a Uygulama> {
             bulunanlar.push((0, u));
             continue;
         }
-        let ad = turkce_kucuk(&u.ad);
-        let katman = if ad.starts_with(&sorgu) {
+        let adlar: Vec<String> = std::iter::once(&u.ad)
+            .chain(u.ad_duz.as_ref())
+            .map(|a| turkce_kucuk(a))
+            .collect();
+        let icerir = |g: &String| turkce_kucuk(g).contains(&sorgu);
+        let katman = if adlar.iter().any(|a| a.starts_with(&sorgu)) {
             0
-        } else if ad.contains(&sorgu) {
+        } else if adlar.iter().any(|a| a.contains(&sorgu)) {
             1
-        } else if u
-            .genel_ad
-            .as_deref()
-            .is_some_and(|g| turkce_kucuk(g).contains(&sorgu))
+        } else if u.genel_ad.iter().chain(u.genel_ad_duz.iter()).any(icerir)
             || u.anahtar_sozcukler
                 .iter()
-                .any(|k| turkce_kucuk(k).contains(&sorgu))
+                .chain(u.anahtar_duz.iter())
+                .any(icerir)
         {
             2
         } else {
@@ -101,5 +103,20 @@ mod testler {
     fn katman_sirasi() {
         // "ra": Raf (ad başı), "Yeni Sergi Aracı" (ad içi), Sergi'nin genel adı "Resim..." değil -> yok.
         assert_eq!(bul(&liste(), "ra"), ["Raf", "Yeni Sergi Aracı"]);
+    }
+
+    #[test]
+    fn cevrilmemis_ad_ve_anahtarlar_aranir() {
+        let u = crate::uygulamalar::girdi::ayristir(
+            "[Desktop Entry]\nName=Files\nName[tr]=Dosyalar\nKeywords=folder;\nKeywords[tr]=klasör;\nExec=d\n".as_bytes(),
+            "d",
+        )
+        .unwrap();
+        let l = [u];
+        assert_eq!(bul(&l, "files"), ["Dosyalar"]);
+        assert_eq!(bul(&l, "fil"), ["Dosyalar"]);
+        assert_eq!(bul(&l, "folder"), ["Dosyalar"]);
+        assert_eq!(bul(&l, "klasör"), ["Dosyalar"]);
+        assert_eq!(l[0].ad, "Dosyalar");
     }
 }

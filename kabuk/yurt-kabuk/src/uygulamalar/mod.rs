@@ -2,7 +2,7 @@
 
 mod arama;
 mod baslat;
-mod girdi;
+pub(crate) mod girdi;
 mod simge;
 mod turkce;
 
@@ -26,6 +26,12 @@ pub struct Uygulama {
     pub simge: Option<String>,
     /// `StartupWMClass`.
     pub pencere_sinifi: Option<String>,
+    /// Çevrilmemiş `Name` (görünen ad çeviriyse ve ondan farklıysa); yalnız arama için.
+    pub ad_duz: Option<String>,
+    /// Çevrilmemiş `GenericName` (görünenden farklıysa); yalnız arama için.
+    pub genel_ad_duz: Option<String>,
+    /// Çevrilmemiş `Keywords`; yalnız arama için.
+    pub anahtar_duz: Vec<String>,
 }
 
 /// `$XDG_DATA_HOME`, sonra `$XDG_DATA_DIRS`; her birinin `applications/` klasörü.
@@ -238,6 +244,9 @@ mod testler {
             komut: vec!["x".to_string()],
             simge: None,
             pencere_sinifi: sinif.map(str::to_string),
+            ad_duz: None,
+            genel_ad_duz: None,
+            anahtar_duz: vec![],
         }
     }
 

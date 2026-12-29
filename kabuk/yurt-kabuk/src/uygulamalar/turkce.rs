@@ -15,7 +15,7 @@ pub fn turkce_kucuk(s: &str) -> String {
     cikti
 }
 
-const ALFABE: &str = "abcçdefgğhıijklmnoöprsştuüvyz";
+const ALFABE: &str = "abcçdefgğhıijklmnoöpqrsştuüvwxyz";
 
 /// Tablodaki harfler alfabe sırasıyla; tablo dışındakiler kod noktasıyla sona.
 fn sira_degeri(c: char) -> u32 {
@@ -65,8 +65,34 @@ mod testler {
     }
 
     #[test]
+    fn latin_harfler_dogal_siralanir() {
+        let mut l = [
+            "Zil",
+            "Wireshark",
+            "Qt Creator",
+            "Xterm",
+            "Vim",
+            "Raf",
+            "Yazı",
+        ];
+        l.sort_by(|a, b| turkce_karsilastir(a, b));
+        assert_eq!(
+            l,
+            [
+                "Qt Creator",
+                "Raf",
+                "Vim",
+                "Wireshark",
+                "Xterm",
+                "Yazı",
+                "Zil"
+            ]
+        );
+    }
+
+    #[test]
     fn tablo_disi_harfler_sona() {
-        assert_eq!(turkce_karsilastir("zil", "wiki"), Ordering::Less);
+        assert_eq!(turkce_karsilastir("zil", "1wiki"), Ordering::Less);
         assert_eq!(turkce_karsilastir("a", "ab"), Ordering::Less);
     }
 }

@@ -180,6 +180,9 @@ mod testler {
             komut: komut.iter().map(|s| s.to_string()).collect(),
             simge: None,
             pencere_sinifi: None,
+            ad_duz: None,
+            genel_ad_duz: None,
+            anahtar_duz: vec![],
         }
     }
 
