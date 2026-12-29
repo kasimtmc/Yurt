@@ -62,7 +62,8 @@ depoya_ekle() {
 			echo "namcap çalışmadı: $(basename "$paket")" >&2
 			return 1
 		fi
-		denetim=$(<"$paket-namcap.log")
+		# (ortamın pacman'ının %INSTALLED_DB% uyarıları denetimin parçası değil)
+		denetim=$(grep -v "unknown key '%INSTALLED_DB%'" "$paket-namcap.log" || true)
 		# (paketin önceki denetim satırları gider: dosyada her paketin yalnız son denetimi kalır)
 		if [[ -f $YURT/depo/namcap.txt ]]; then
 			kullanici_olarak sed -i "/^$(basename "$paket" | sed 's/[.[\*^$/]/\\&/g'): /d" "$YURT/depo/namcap.txt"
