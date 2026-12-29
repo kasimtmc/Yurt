@@ -1,0 +1,15 @@
+[package]
+name = "tamga"
+description = "Yurt'un üst paneli: Yurt simgesi, açık pencereler ve saat"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "tamga"
+path = "src/main.rs"
+
+[dependencies]
+yurt-kabuk = { path = "../yurt-kabuk" }
+jiff = { workspace = true }
+kompoz = { path = "/mnt/Data/Projects/KompozR/.claude/worktrees/s20-layer-window/crates/core/kompoz", features = ["resources"] }
