@@ -2,8 +2,9 @@
 //! pencereler, sağda saat.
 //!
 //! Pencere `main.rs`'de açılır; içeriği [`Serit`] çizer. Pencere ve Yula olayları
-//! [`Kaynak`]'tan gelir: compositor'ın ve Yula'nın kanalları tek bir kanalda birleşir, o kanal
-//! `LaunchedEffect` içinde arka planda bloklayarak okunur.
+//! [`Kaynak`]'tan gelir: compositor'ın ve Yula'nın kanalları tek bir kompoz `Channel`'da birleşir;
+//! aktarma iş parçacıkları `try_send` yapar, arayüz `LaunchedEffect` içinde `receive().await` ile
+//! alır (havuz işçisi tutulmaz, uçuştaki iş sayılmaz).
 
 #![allow(non_snake_case)]
 
@@ -21,8 +22,8 @@ use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::rc::Rc;
-use std::sync::mpsc::{self, Receiver, Sender};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use std::sync::mpsc::{Receiver, Sender};
 use yurt_kabuk::durum::{DurumDinleyici, YulaDurumu, soket_yolu};
 use yurt_kabuk::gorunum::{
     TAMGA_IC_BOSLUK_DP, TAMGA_KOSE_DP, YURT_SIMGESI_PX, bas_harf, cam_opakligi, kare_renkleri,
@@ -54,7 +55,7 @@ pub enum Haber {
 /// Compositor'a ve Yula'ya bağlantı. `main` bunu açar ve [`Kaynak::dinleyici`]'yi program
 /// boyunca tutar.
 pub struct Kaynak {
-    pub haberler: Arc<Mutex<Receiver<Haber>>>,
+    pub haberler: Channel<Haber>,
     pub komutlar: Sender<Komut>,
     /// Yula'nın durum soketi; `None`: dinlenemedi (başka bir Tamga dinliyor), simge hep kapalı.
     pub dinleyici: Option<DurumDinleyici>,
@@ -64,12 +65,19 @@ impl Kaynak {
     /// Pencere kaynağını ([`baglan`]) ve Yula'nın durum soketini açar; ikisinin alıcısını
     /// birer iş parçacığıyla tek kanala aktarır. Hiçbir durumda panik yok.
     pub fn ac() -> Kaynak {
-        let (gonder, al) = mpsc::channel();
+        let haberler = Channel::unlimited();
+        // Aktarma iş parçacıklarının sonuncusu düşünce kanal kapanır.
+        let kapatici = Arc::new(Kapatici(haberler.clone()));
         let baglanti = baglan();
-        aktar(baglanti.olaylar, gonder.clone(), Haber::Pencere);
+        aktar(
+            baglanti.olaylar,
+            haberler.clone(),
+            kapatici.clone(),
+            Haber::Pencere,
+        );
         let dinleyici = match DurumDinleyici::dinle(&soket_yolu()) {
             Ok((dinleyici, durumlar)) => {
-                aktar(durumlar, gonder, Haber::Yula);
+                aktar(durumlar, haberler.clone(), kapatici, Haber::Yula);
                 Some(dinleyici)
             }
             Err(hata) => {
@@ -80,20 +88,36 @@ impl Kaynak {
             }
         };
         Kaynak {
-            haberler: Arc::new(Mutex::new(al)),
+            haberler,
             komutlar: baglanti.komutlar,
             dinleyici,
         }
     }
 }
 
-/// `al`'dan geleni `cevir`le `gonder`e aktaran iş parçacığı; biri kapanınca biter.
-fn aktar<T: Send + 'static>(al: Receiver<T>, gonder: Sender<Haber>, cevir: fn(T) -> Haber) {
+/// Son sahibi düşünce kanalı kapatır; arayüzdeki `receive()` o zaman `None` verir.
+struct Kapatici(Channel<Haber>);
+
+impl Drop for Kapatici {
+    fn drop(&mut self) {
+        self.0.close();
+    }
+}
+
+/// `al`'dan geleni `cevir`le kanala `try_send` eden iş parçacığı; kaynak kapanınca biter.
+fn aktar<T: Send + 'static>(
+    al: Receiver<T>,
+    kanal: Channel<Haber>,
+    kapatici: Arc<Kapatici>,
+    cevir: fn(T) -> Haber,
+) {
     let sonuc = std::thread::Builder::new()
         .name("tamga-aktar".into())
         .spawn(move || {
+            let _kapatici = kapatici;
             while let Ok(t) = al.recv() {
-                if gonder.send(cevir(t)).is_err() {
+                // (sınırsız kanal: dolmaz; kapalıysa arayüz gitmiştir)
+                if kanal.try_send(cevir(t)).is_closed() {
                     break;
                 }
             }
@@ -151,7 +175,7 @@ enum Simge {
 /// Şeridin içi: Yurt simgesi, pencere düğmeleri, saat. Zemin camdır; köşeler içerikte
 /// yuvarlanır (katman pencerelerinde KompozR `corner_radius` uygulamaz).
 #[kompozable]
-pub fn Serit(haberler: Arc<Mutex<Receiver<Haber>>>, komutlar: Sender<Komut>) {
+pub fn Serit(haberler: Channel<Haber>, komutlar: Sender<Komut>) {
     let koyu = koyu_mu();
     let r = renkler(koyu);
     let bulanik = LocalWindowBackdrop.current().is_blurred();
@@ -169,7 +193,7 @@ pub fn Serit(haberler: Arc<Mutex<Receiver<Haber>>>, komutlar: Sender<Komut>) {
     let ilk_okuma_bitti = remember(|| Rc::new(Cell::new(false)));
     let saat = remember(|| mutable_state_of(String::new()));
 
-    // Pencere ve Yula olayları: her tur arka planda bir haber beklenir, burada işlenir.
+    // Pencere ve Yula olayları: kanaldan arayüz iş parçacığında alınır.
     LaunchedEffect((), {
         let (liste, pencereler, yula_acik, uygulamalar, okuma, sorulanlar, ilk_okuma_bitti) = (
             liste.clone(),
@@ -181,16 +205,11 @@ pub fn Serit(haberler: Arc<Mutex<Receiver<Haber>>>, komutlar: Sender<Komut>) {
             ilk_okuma_bitti.clone(),
         );
         async move {
-            loop {
-                let al = haberler.clone();
-                let haber = with_context_background(Dispatchers::IO, move || async move {
-                    al.lock().ok()?.recv().ok()
-                })
-                .await;
+            // `None`: kanal kapandı (bütün kaynaklar bitti), döngü temiz biter.
+            while let Some(haber) = haberler.receive().await {
                 match haber {
-                    None => break, // bütün kaynaklar kapandı
-                    Some(Haber::Yula(d)) => yula_acik.set(d == YulaDurumu::Acik),
-                    Some(Haber::Pencere(olay)) => {
+                    Haber::Yula(d) => yula_acik.set(d == YulaDurumu::Acik),
+                    Haber::Pencere(olay) => {
                         let tanimsiz = match &olay {
                             Olay::Eklendi(p) | Olay::Degisti(p) => Some(p.uygulama_kimligi.clone()),
                             _ => None,
@@ -517,5 +536,51 @@ fn UygulamaSimgesi(ressam: Option<Rc<dyn Painter>>, uygulama_kimligi: String, ad
                 },
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod testler {
+    use super::*;
+    use std::sync::mpsc;
+    use std::time::{Duration, Instant};
+
+    fn bekle(kanal: &Channel<Haber>) -> ChannelResult<Haber> {
+        let son = Instant::now() + Duration::from_secs(5);
+        loop {
+            let s = kanal.try_receive();
+            if !s.is_failure() || Instant::now() > son {
+                return s;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    #[test]
+    fn aktarma_iki_kaynaktan_sirayla_tasir_ve_sonuncu_kapaninca_kanal_kapanir() {
+        let kanal = Channel::unlimited();
+        let kapatici = Arc::new(Kapatici(kanal.clone()));
+        let (g1, a1) = mpsc::channel();
+        let (g2, a2) = mpsc::channel();
+        aktar(a1, kanal.clone(), kapatici.clone(), Haber::Yula);
+        aktar(a2, kanal.clone(), kapatici, Haber::Yula);
+
+        g1.send(YulaDurumu::Acik).unwrap();
+        assert!(matches!(
+            bekle(&kanal).get_or_null(),
+            Some(Haber::Yula(YulaDurumu::Acik))
+        ));
+        // Bir kaynak kapandı, öbürü açık: kanal açık kalır.
+        drop(g1);
+        std::thread::sleep(Duration::from_millis(100));
+        assert!(!kanal.is_closed_for_send());
+        g2.send(YulaDurumu::Kapali).unwrap();
+        assert!(matches!(
+            bekle(&kanal).get_or_null(),
+            Some(Haber::Yula(YulaDurumu::Kapali))
+        ));
+        // Sonuncusu da kapanınca kanal kapanır.
+        drop(g2);
+        assert!(bekle(&kanal).is_closed());
     }
 }
