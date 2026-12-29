@@ -1,0 +1,14 @@
+[package]
+name = "yula"
+description = "Yurt'un başlatıcısı: uygulama arar ve açar; kutu, tam ekran ve menü görünümleri"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "yula"
+path = "src/main.rs"
+
+[dependencies]
+yurt-kabuk = { path = "../yurt-kabuk" }
+kompoz = { path = "/mnt/Data/Projects/KompozR/.claude/worktrees/s20-layer-window/crates/core/kompoz", features = ["resources", "single-instance"] }

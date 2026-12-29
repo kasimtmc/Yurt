@@ -25,7 +25,8 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use yurt_kabuk::durum::{DurumDinleyici, YulaDurumu, soket_yolu};
 use yurt_kabuk::gorunum::{
-    TAMGA_IC_BOSLUK_DP, TAMGA_KOSE_DP, YURT_SIMGESI_PX, cam_opakligi, renkler,
+    TAMGA_IC_BOSLUK_DP, TAMGA_KOSE_DP, YURT_SIMGESI_PX, bas_harf, cam_opakligi, kare_renkleri,
+    renkler,
 };
 use yurt_kabuk::pencereler::{Komut, Olay, Pencere, PencereKimligi, PencereListesi, baglan};
 use yurt_kabuk::uygulamalar::{
@@ -497,14 +498,14 @@ fn UygulamaSimgesi(ressam: Option<Rc<dyn Painter>>, uygulama_kimligi: String, ad
             Image(ressam, None, modifier = Modifier.size(boyut));
         }
         None => {
-            let (zemin, yazi) = liste::kare_renkleri(&uygulama_kimligi);
+            let (zemin, yazi) = kare_renkleri(&uygulama_kimligi);
             let sekil: Arc<dyn Shape> = Arc::new(RoundedCornerShape(5.dp()));
             Box(
                 modifier = Modifier.size(boyut).background(renk(zemin, 1.0), sekil),
                 content_alignment = Alignment::Center,
                 content = move || {
                     BasicText(
-                        liste::bas_harf(&ad),
+                        bas_harf(&ad),
                         style = TextStyle(
                             color = renk(yazi, 1.0),
                             font_size = 11.sp(),

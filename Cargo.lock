@@ -580,6 +580,7 @@ dependencies = [
  "kompoz-platform",
  "kompoz-resources",
  "kompoz-runtime",
+ "kompoz-single-instance",
  "kompoz-text",
  "kompoz-ui",
 ]
@@ -784,6 +785,16 @@ dependencies = [
  "parking_lot",
  "windows-sys",
  "writeable",
+]
+
+[[package]]
+name = "kompoz-single-instance"
+version = "0.5.0"
+dependencies = [
+ "kompoz-platform-sys",
+ "kompoz-ui",
+ "libc",
+ "windows",
 ]
 
 [[package]]
@@ -1665,6 +1676,14 @@ dependencies = [
  "quote",
  "syn 3.0.10",
  "synstructure",
+]
+
+[[package]]
+name = "yula"
+version = "0.1.0"
+dependencies = [
+ "kompoz",
+ "yurt-kabuk",
 ]
 
 [[package]]

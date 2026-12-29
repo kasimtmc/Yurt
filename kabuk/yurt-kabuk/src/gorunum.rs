@@ -68,6 +68,39 @@ pub fn menu_yeri() -> (f32, f32) {
     )
 }
 
+/// Simgesi olmayan uygulamanın karesi: (zemin, yazı), `0xRRGGBB`.
+pub fn kare_renkleri(uygulama_kimligi: &str) -> (u32, u32) {
+    KARE_RENKLERI[(fnv1a(uygulama_kimligi.as_bytes()) % KARE_RENKLERI.len() as u64) as usize]
+}
+
+/// Karelerin renkleri (zemin, yazı): Yurt mavisi, koyu mavi ve taslaktaki şeftali ile yeşil.
+pub const KARE_RENKLERI: [(u32, u32); 4] = [
+    (0x41B4CE, 0x2B2420),
+    (0x237386, 0xF3EEE5),
+    (0xE8A27C, 0x2B2420),
+    (0x9BC48B, 0x2B2420),
+];
+
+/// 64 bitlik FNV-1a: Rust sürümleri arasında değişmeyen bir karma (`DefaultHasher` değişebilir).
+fn fnv1a(bayt: &[u8]) -> u64 {
+    let mut h: u64 = 0xcbf29ce484222325;
+    for b in bayt {
+        h ^= u64::from(*b);
+        h = h.wrapping_mul(0x100000001b3);
+    }
+    h
+}
+
+/// Karenin üstündeki baş harf, Türkçe büyük harfle (`i` → `İ`); ad boşsa `?`.
+pub fn bas_harf(ad: &str) -> String {
+    match ad.trim_start().chars().next() {
+        None => "?".to_string(),
+        Some('i') => "İ".to_string(),
+        Some('ı') => "I".to_string(),
+        Some(c) => c.to_uppercase().collect(),
+    }
+}
+
 #[cfg(test)]
 mod testler {
     use super::*;
@@ -99,5 +132,44 @@ mod testler {
     #[test]
     fn simge_yeri_dikey_ortada() {
         assert_eq!(yurt_simgesi_yeri(), (16.0, 15.0, 22.0));
+    }
+
+    #[test]
+    fn kare_rengi_sabit_ve_paletten() {
+        // FNV-1a: sürümden sürüme aynı.
+        assert_eq!(kare_renkleri("yurt.raf"), kare_renkleri("yurt.raf"));
+        for k in [
+            "",
+            "yurt.raf",
+            "yurt.tini",
+            "yurt.sergi",
+            "org.gnome.Nautilus",
+        ] {
+            assert!(KARE_RENKLERI.contains(&kare_renkleri(k)), "{k}");
+        }
+        assert_eq!(
+            kare_renkleri(""),
+            KARE_RENKLERI[fnv1a(b"") as usize % KARE_RENKLERI.len()]
+        );
+        assert_eq!(fnv1a(b"a"), 0xaf63dc4c8601ec8c);
+    }
+
+    #[test]
+    fn farkli_kimlikler_farkli_renk_alabilir() {
+        let renkler: std::collections::HashSet<(u32, u32)> =
+            ["yurt.raf", "yurt.tini", "yurt.sergi", "a", "b", "c"]
+                .iter()
+                .map(|k| kare_renkleri(k))
+                .collect();
+        assert!(renkler.len() > 1);
+    }
+
+    #[test]
+    fn bas_harf_turkce_buyuk() {
+        assert_eq!(bas_harf("raf"), "R");
+        assert_eq!(bas_harf("ırmak"), "I");
+        assert_eq!(bas_harf("izmir"), "İ");
+        assert_eq!(bas_harf("  şiir"), "Ş");
+        assert_eq!(bas_harf(""), "?");
     }
 }
