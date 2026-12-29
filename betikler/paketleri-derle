@@ -14,6 +14,11 @@ DEPO=$YURT/depo/x86_64
 
 SIRA=(yurt-marka tamga yula yurt-oturum raf tini sergi konrul)
 
+# KompozR: uygulamaların bağlı olduğu revizyon; paketleyici (cargo xtask package) bu revizyonun sabitlediği kompoz
+# aracını kurar
+KOMPOZR_DEPO=/mnt/Data/Projects/KompozR
+KOMPOZR_REV=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8
+
 if [[ $EUID -ne 0 ]]; then
 	echo "sudo ile çalıştır: sudo $0 $*" >&2
 	exit 1
@@ -74,10 +79,51 @@ elle_paketle() {
 	depoya_ekle "$dizin"/"$ad"-*.pkg.tar.zst
 }
 
+# Uygulama: KompozR paketleyicisi temiz ortamın içinde .tar.gz ve AUR PKGBUILD'ini üretir, makechrootpkg ondan
+# <ad>-bin paketini yapar (uygulamaların kendi yayın akışının aynısı)
+uygulama_paketle() {
+	local ad=$1 kaynak=$2 dal=$3 manifest=$4 cikti=$DERLEME/cikti/$1 aur
+	klonla "$ad" "$kaynak" "$dal"
+	if [[ ! -d $DERLEME/kompozr/.git ]]; then
+		kullanici_olarak git clone --quiet "$KOMPOZR_DEPO" "$DERLEME/kompozr"
+	fi
+	kullanici_olarak git -C "$DERLEME/kompozr" fetch --quiet "$KOMPOZR_DEPO" "$KOMPOZR_REV" 2>/dev/null || true
+	kullanici_olarak git -C "$DERLEME/kompozr" checkout --quiet --force "$KOMPOZR_REV"
+	if [[ -e $cikti ]]; then
+		kullanici_olarak gio trash "$cikti"
+	fi
+	kullanici_olarak install -d "$cikti"
+	arch-nspawn "$CHROOT/root" --bind="$DERLEME" \
+		runuser -u yurt -- env HOME=/home/yurt CARGO_HOME="$DERLEME/cargo" PATH="$DERLEME/cargo/bin:/usr/bin" \
+		bash -euo pipefail -c "cd '$DERLEME/kompozr' && cargo xtask tool install && cargo xtask package linux \
+			--manifest-path '$DERLEME/kaynak/$ad/$manifest' --no-appimage --no-flatpak --no-deb --no-rpm --aur \
+			--out '$cikti'"
+	aur=$(ls -d "$cikti"/*-aur)
+	# (simgeler hicolor'da; paketleyici bu bağımlılığı yazmıyor, namcap hata sayıyor)
+	if ! grep -q hicolor-icon-theme "$aur/PKGBUILD"; then
+		kullanici_olarak sed -i "s/^depends=(/depends=('hicolor-icon-theme' /" "$aur/PKGBUILD"
+	fi
+	if [[ $ad == tamga ]]; then
+		# (panel: başlatıcının listesinde görünmez; paketleyici NoDisplay yazmıyor)
+		kullanici_olarak sed -i 's/^package() {/_paketleyicinin_package() {/' "$aur/PKGBUILD"
+		printf '%s\n' '' 'package() {' '	_paketleyicinin_package' \
+			'	echo NoDisplay=true >>"$pkgdir/usr/share/applications/org.yurt.Tamga.desktop"' '}' |
+			kullanici_olarak tee -a "$aur/PKGBUILD" >/dev/null
+	fi
+	(cd "$aur" && makechrootpkg -c -r "$CHROOT")
+	depoya_ekle "$aur"/*.pkg.tar.zst
+}
+
 derle() {
 	case $1 in
 	yurt-marka) elle_paketle yurt-marka ;;
 	yurt-oturum) elle_paketle yurt-oturum tamga-bin yula-bin ;;
+	tamga) uygulama_paketle tamga "$YURT" marka-ve-acilis kabuk/tamga/Cargo.toml ;;
+	yula) uygulama_paketle yula "$YURT" marka-ve-acilis kabuk/yula/Cargo.toml ;;
+	raf) uygulama_paketle raf /mnt/Data/Projects/FileManager yurt-cerceve app/Cargo.toml ;;
+	tini) uygulama_paketle tini /mnt/Data/Projects/Player yurt-cerceve app/Cargo.toml ;;
+	sergi) uygulama_paketle sergi /mnt/Data/Projects/Gallery yurt-cerceve app/Cargo.toml ;;
+	konrul) uygulama_paketle konrul /mnt/Data/Projects/AirLink yurt-cerceve app-rs/Cargo.toml ;;
 	*)
 		echo "Paket yok: $1" >&2
 		return 1
