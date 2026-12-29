@@ -66,7 +66,7 @@ Tamga ile Yula arasındaki durum kanalını ve Yula'nın ayarını tutar. Tamga 
 
 ---
 
-### Görev 1: Çalışma alanı, protokol bağları ve eşleşme denemesi
+### Task 1 (Görev 1): Çalışma alanı, protokol bağları ve eşleşme denemesi
 
 **Dosyalar:**
 - Oluştur: `Cargo.toml` (çalışma alanı: `members = ["kabuk/*"]`, `resolver = "3"`, `edition = "2024"`,
@@ -111,7 +111,7 @@ Tamga ile Yula arasındaki durum kanalını ve Yula'nın ayarını tutar. Tamga 
   Sonucu deftere yaz: eşleşme çalışıyor mu (her pencerede etkin/küçük bilgisi geliyor mu). Çalışmıyorsa Görev 2'nin
   "tek kaynak" yolu seçilir (Görev 2, Adım 4).
 
-### Görev 2: Pencereler: model, örnek kaynak ve Wayland arka ucu
+### Task 2 (Görev 2): Pencereler: model, örnek kaynak ve Wayland arka ucu
 
 **Dosyalar:**
 - Oluştur: `kabuk/yurt-kabuk/src/pencereler/mod.rs` (model ve dış arayüz)
@@ -166,7 +166,7 @@ Tamga ile Yula arasındaki durum kanalını ve Yula'nın ayarını tutar. Tamga 
   (öne getir → o etkin, öbürleri değil; küçült → küçültülmüş). Test: `ornek_kaynak_komutlari_uygular`.
 - [ ] **Adım 7:** Görev sonu kapısı; commit: `yurt-kabuk: açık pencereler modeli ve Wayland arka ucu`.
 
-### Görev 3: Uygulamalar: `.desktop` okuma, arama ve başlatma
+### Task 3 (Görev 3): Uygulamalar: `.desktop` okuma, arama ve başlatma
 
 **Dosyalar:**
 - Oluştur: `kabuk/yurt-kabuk/src/uygulamalar/mod.rs` (`Uygulama`, `uygulamalari_oku`)
@@ -233,7 +233,7 @@ Tamga ile Yula arasındaki durum kanalını ve Yula'nın ayarını tutar. Tamga 
   sona). `OnlyShowIn`/`NotShowIn` karşılaştırması `XDG_CURRENT_DESKTOP` değil, sabit `"Yurt"` iledir.
 - [ ] **Adım 4:** Testler geçsin; görev sonu kapısı; commit: `yurt-kabuk: .desktop okuma, Türkçe arama ve başlatma`.
 
-### Görev 4: Görünüm değerleri, durum kanalı ve Yula ayarı
+### Task 4 (Görev 4): Görünüm değerleri, durum kanalı ve Yula ayarı
 
 **Dosyalar:**
 - Oluştur: `kabuk/yurt-kabuk/src/gorunum.rs`
@@ -284,7 +284,7 @@ Tamga ile Yula arasındaki durum kanalını ve Yula'nın ayarını tutar. Tamga 
   `Tasarım/tasarim-cizgisi/` içinde ara; bulunamazsa `0xE8A27C` kullan ve deftere "Ruling" olarak yaz.
 - [ ] **Adım 4:** Görev sonu kapısı; commit: `yurt-kabuk: görünüm değerleri, Yula durum kanalı ve ayar dosyası`.
 
-### Görev 5: Tamga
+### Task 5 (Görev 5): Tamga
 
 **Dosyalar:**
 - Oluştur: `kabuk/tamga/Cargo.toml` (ikili `tamga`; `kompoz` özellikleri en az `resources`), `kabuk/tamga/src/main.rs`,
@@ -332,7 +332,7 @@ Tamga ile Yula arasındaki durum kanalını ve Yula'nın ayarını tutar. Tamga 
   ikincisinde şerit dışına taşma yok. Görüntü yolları rapora yazılır (yönetici bakar).
 - [ ] **Adım 7:** Görev sonu kapısı; commit: `Tamga: yüzen üst panel, pencere listesi ve saat`.
 
-### Görev 6: Yula
+### Task 6 (Görev 6): Yula
 
 **Dosyalar:**
 - Oluştur: `kabuk/yula/Cargo.toml` (ikili `yula`; `kompoz` özellikleri en az `resources`, `single-instance`),
@@ -389,7 +389,7 @@ yakalayıcı ve onun üstünde bulanık kutu. Belgenin istediği iki şey korunu
 bulanıklık yalnızca kutuda. Yanlışsa bedeli: yakalayıcının kutunun üstüne çıktığı bir compositor'da kutu
 tıklanamaz; Görev 7'nin denemesi bunu yakalar.
 
-### Görev 7: Belgeler ve iç içe cosmic-comp denemesi
+### Task 7 (Görev 7): Belgeler ve iç içe cosmic-comp denemesi
 
 **Dosyalar:**
 - Değiştir: `BENIOKU.md` (Tamga ve Yula'yı derleme ve çalıştırma, `yula.toml`, Super kısayolunun elle kurulması)
