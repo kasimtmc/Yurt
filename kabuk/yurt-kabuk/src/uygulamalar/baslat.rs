@@ -82,6 +82,7 @@ pub fn exec_ayir(exec: &str) -> Option<Vec<String>> {
 }
 
 /// Uygulamayı kabuksuz, kendi süreç grubunda ve bağımsız başlatır. Hata günlüğe de yazılır.
+/// Girdi boştur; çıktı ve hata akışları başlatanınkini kullanır (uyarıları günlüğe düşer).
 pub fn baslat(uygulama: &Uygulama) -> io::Result<()> {
     let Some((program, argumanlar)) = uygulama.komut.split_first() else {
         let hata = io::Error::new(io::ErrorKind::InvalidInput, "boş komut");
@@ -92,8 +93,8 @@ pub fn baslat(uygulama: &Uygulama) -> io::Result<()> {
         .args(argumanlar)
         .process_group(0)
         .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
+        .stdout(Stdio::inherit())
+        .stderr(Stdio::inherit())
         .spawn();
     match sonuc {
         Ok(mut cocuk) => {

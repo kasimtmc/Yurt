@@ -386,6 +386,22 @@ fn tus_eylemi(tus: Key, tur: KeyEventType, gorunum: Gorunum) -> Eylem {
     }
 }
 
+/// Enter'da başlatılacak uygulama. Alan metni son çizimdekinden (`secim.metin()`) farklıysa
+/// (aynı karede yazılıp Enter'a basıldı) eski sonuçlar değil, güncel metnin ilk sonucu alınır.
+fn baslatilacak(
+    uygulamalar: &[Uygulama],
+    alan_metni: &str,
+    secim: &Secim,
+    sonuclar: &[Uygulama],
+) -> Option<Uygulama> {
+    if alan_metni != secim.metin() {
+        return ara(uygulamalar, alan_metni).first().map(|u| (*u).clone());
+    }
+    secim
+        .secili(sonuclar.len())
+        .and_then(|i| sonuclar.get(i).cloned())
+}
+
 /// Esc, Enter ve oklar (pencere düzeyinde, arama kutusundan önce). Kullanıldıysa `true`.
 fn tus(icerik: &IcerikVerisi, gorunum: Gorunum, olay: &KeyEvent) -> bool {
     match tus_eylemi(olay.key, olay.r#type, gorunum) {
@@ -394,13 +410,12 @@ fn tus(icerik: &IcerikVerisi, gorunum: Gorunum, olay: &KeyEvent) -> bool {
             true
         }
         Eylem::Baslat => {
-            let secilen = {
-                let sonuclar = icerik.paylasilan.sonuclar.borrow();
-                let secim = icerik.denetim.secim.borrow();
-                secim
-                    .secili(sonuclar.len())
-                    .and_then(|i| sonuclar.get(i).cloned())
-            };
+            let secilen = baslatilacak(
+                &icerik.uygulamalar,
+                &icerik.denetim.alan.text(),
+                &icerik.denetim.secim.borrow(),
+                &icerik.paylasilan.sonuclar.borrow(),
+            );
             if let Some(u) = secilen {
                 icerik.denetim.baslat(&u);
             }
@@ -950,6 +965,42 @@ fn UygulamaSimgesi(
 #[cfg(test)]
 mod testler {
     use super::*;
+
+    fn uygulama(ad: &str) -> Uygulama {
+        Uygulama {
+            kimlik: ad.to_lowercase(),
+            ad: ad.to_string(),
+            genel_ad: None,
+            anahtar_sozcukler: Vec::new(),
+            komut: vec![ad.to_lowercase()],
+            simge: None,
+            pencere_sinifi: None,
+            ad_duz: None,
+            genel_ad_duz: None,
+            anahtar_duz: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn enter_guncel_metnin_ilk_sonucunu_baslatir() {
+        let tum = vec![
+            uygulama("Raf"),
+            uygulama("Sergi"),
+            uygulama("Yeni Sergi Aracı"),
+        ];
+        // Son çizimde "ra" arandı ve seçim ikinci sonuçta; çizimden önce alan "se" oldu.
+        let mut secim = Secim::default();
+        secim.yaz("ra".to_string());
+        let eski: Vec<Uygulama> = ara(&tum, "ra").into_iter().cloned().collect();
+        secim.asagi(eski.len());
+        let u = baslatilacak(&tum, "se", &secim, &eski).unwrap();
+        assert_eq!(u.ad, "Sergi");
+        // Metin aynıysa seçili sonuç başlar.
+        let u = baslatilacak(&tum, "ra", &secim, &eski).unwrap();
+        assert_eq!(u.ad, "Yeni Sergi Aracı");
+        // Güncel metnin sonucu yoksa hiçbir şey başlamaz.
+        assert!(baslatilacak(&tum, "xyz", &secim, &eski).is_none());
+    }
 
     #[test]
     fn esc_her_gorunumde_kapatir() {
