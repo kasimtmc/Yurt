@@ -341,19 +341,59 @@ struct IcerikVerisi {
     paylasilan: Paylasilan,
 }
 
-/// Ok ve Enter tuşları (pencere düzeyinde, arama kutusundan önce). Kullanıldıysa `true`.
-fn tus(icerik: &IcerikVerisi, gorunum: Gorunum, olay: &KeyEvent) -> bool {
-    let k = olay.key;
-    let yon = if k == Key::DirectionDown {
+/// Bir tuşun Yula'daki karşılığı.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Eylem {
+    /// Yula'yı kapat (Esc basıldı).
+    Kapat,
+    /// Seçili uygulamayı başlat (Enter basıldı).
+    Baslat,
+    /// Seçimi taşı.
+    Tasi(Yon),
+    /// Tuş Yula'nın, ama bu olayda yapılacak bir şey yok (bırakılan Esc, Enter ya da ok).
+    Yut,
+    /// Tuş Yula'nın değil (arama kutusuna gider).
+    Birak,
+}
+
+/// Tuşun eylemi. Esc burada açıkça kapatır: arama kutusu odaktayken KompozR'ın "kullanılmamış
+/// Esc `on_close_request`'i çağırır" kuralına güvenilemez (alan Esc'i kullanıyor).
+fn tus_eylemi(tus: Key, tur: KeyEventType, gorunum: Gorunum) -> Eylem {
+    let basildi = tur == KeyEventType::KeyDown;
+    let yon = if tus == Key::Escape {
+        return if basildi { Eylem::Kapat } else { Eylem::Yut };
+    } else if tus == Key::Enter || tus == Key::NumPadEnter {
+        return if basildi { Eylem::Baslat } else { Eylem::Yut };
+    } else if tus == Key::DirectionDown {
         Yon::Asagi
-    } else if k == Key::DirectionUp {
+    } else if tus == Key::DirectionUp {
         Yon::Yukari
-    } else if k == Key::DirectionRight {
+    } else if tus == Key::DirectionRight {
         Yon::Sag
-    } else if k == Key::DirectionLeft {
+    } else if tus == Key::DirectionLeft {
         Yon::Sol
-    } else if k == Key::Enter || k == Key::NumPadEnter {
-        if olay.r#type == KeyEventType::KeyDown {
+    } else {
+        return Eylem::Birak;
+    };
+    // Menüde sağ/sol arama kutusunda imleci taşır.
+    if gorunum == Gorunum::Menu && matches!(yon, Yon::Sag | Yon::Sol) {
+        return Eylem::Birak;
+    }
+    if basildi {
+        Eylem::Tasi(yon)
+    } else {
+        Eylem::Yut
+    }
+}
+
+/// Esc, Enter ve oklar (pencere düzeyinde, arama kutusundan önce). Kullanıldıysa `true`.
+fn tus(icerik: &IcerikVerisi, gorunum: Gorunum, olay: &KeyEvent) -> bool {
+    match tus_eylemi(olay.key, olay.r#type, gorunum) {
+        Eylem::Kapat => {
+            icerik.denetim.kapat();
+            true
+        }
+        Eylem::Baslat => {
             let secilen = {
                 let sonuclar = icerik.paylasilan.sonuclar.borrow();
                 let secim = icerik.denetim.secim.borrow();
@@ -364,30 +404,26 @@ fn tus(icerik: &IcerikVerisi, gorunum: Gorunum, olay: &KeyEvent) -> bool {
             if let Some(u) = secilen {
                 icerik.denetim.baslat(&u);
             }
+            true
         }
-        return true;
-    } else {
-        return false;
-    };
-    if gorunum == Gorunum::Menu && matches!(yon, Yon::Sag | Yon::Sol) {
-        return false;
+        Eylem::Tasi(yon) => {
+            let sayi = icerik.paylasilan.sonuclar.borrow().len();
+            let sutun = icerik.paylasilan.sutun.get();
+            let kullanildi = tasi(
+                &mut icerik.denetim.secim.borrow_mut(),
+                gorunum,
+                yon,
+                sutun,
+                sayi,
+            );
+            if kullanildi {
+                icerik.denetim.secimi_bildir();
+            }
+            kullanildi
+        }
+        Eylem::Yut => true,
+        Eylem::Birak => false,
     }
-    if olay.r#type != KeyEventType::KeyDown {
-        return true;
-    }
-    let sayi = icerik.paylasilan.sonuclar.borrow().len();
-    let sutun = icerik.paylasilan.sutun.get();
-    let kullanildi = tasi(
-        &mut icerik.denetim.secim.borrow_mut(),
-        gorunum,
-        yon,
-        sutun,
-        sayi,
-    );
-    if kullanildi {
-        icerik.denetim.secimi_bildir();
-    }
-    kullanildi
 }
 
 /// Bütün ekranı kaplayan saydam pencere: tıklanınca Yula'yı kapatır; ekranın boyunu ölçer.
@@ -914,6 +950,50 @@ fn UygulamaSimgesi(
 #[cfg(test)]
 mod testler {
     use super::*;
+
+    #[test]
+    fn esc_her_gorunumde_kapatir() {
+        for g in [Gorunum::Kutu, Gorunum::TamEkran, Gorunum::Menu] {
+            assert_eq!(
+                tus_eylemi(Key::Escape, KeyEventType::KeyDown, g),
+                Eylem::Kapat
+            );
+            // Bırakılan Esc de Yula'nın: arama kutusuna gitmez.
+            assert_eq!(tus_eylemi(Key::Escape, KeyEventType::KeyUp, g), Eylem::Yut);
+        }
+    }
+
+    #[test]
+    fn enter_ve_oklar() {
+        for g in [Gorunum::Kutu, Gorunum::TamEkran, Gorunum::Menu] {
+            assert_eq!(
+                tus_eylemi(Key::Enter, KeyEventType::KeyDown, g),
+                Eylem::Baslat
+            );
+            assert_eq!(
+                tus_eylemi(Key::NumPadEnter, KeyEventType::KeyDown, g),
+                Eylem::Baslat
+            );
+            assert_eq!(tus_eylemi(Key::Enter, KeyEventType::KeyUp, g), Eylem::Yut);
+            assert_eq!(
+                tus_eylemi(Key::DirectionDown, KeyEventType::KeyDown, g),
+                Eylem::Tasi(Yon::Asagi)
+            );
+            assert_eq!(
+                tus_eylemi(Key::DirectionUp, KeyEventType::KeyUp, g),
+                Eylem::Yut
+            );
+            assert_eq!(tus_eylemi(Key::A, KeyEventType::KeyDown, g), Eylem::Birak);
+        }
+        assert_eq!(
+            tus_eylemi(Key::DirectionRight, KeyEventType::KeyDown, Gorunum::Kutu),
+            Eylem::Tasi(Yon::Sag)
+        );
+        assert_eq!(
+            tus_eylemi(Key::DirectionLeft, KeyEventType::KeyDown, Gorunum::Menu),
+            Eylem::Birak
+        );
+    }
 
     #[test]
     fn klasor_zamani_degisince_farkli() {
