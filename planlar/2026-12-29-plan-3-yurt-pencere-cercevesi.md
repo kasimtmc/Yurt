@@ -18,9 +18,9 @@ sekme satırını `WindowTitleBar`'a koyar.
 ## Genel kısıtlar
 
 - KompozR bağımlılığı (her uygulamada `kompoz`, varsa `kompoz-platform`, `kompoz-json`):
-  `git = "https://github.com/kasimtmc/KompozR", rev = "6e67077b"`. Bu revizyon v0.5.0 tabanlı; v0.6.0'ın tek
-  farkı AppImage güncelleme bilgisini paketleyen araçta, uygulama kodunu etkilemez. Ağdan indirme gerekirse
-  önce Kasım'a sorulur.
+  `git = "https://github.com/kasimtmc/KompozR", rev = "cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"` (window-frame,
+  v0.6.0'ın üstünde; 29.12.2026'da 6e67077b'nin yerine geçti, API aynı). Kasım GitHub'dan indirmeye izin verdi.
+  Aşağıda `6e67077b` geçen yerlerde bu revizyon kullanılır.
 - İş her depoda **`yurt-cerceve`** adlı bir dalda yapılır, `main`'e alınmaz. KompozR bu işi 21. aşamayla
   `main`'e alıp etiketlediğinde bağımlılık o etikete çevrilir ve dal birleştirilir (ayrı bir iş, Kasım'ın onayıyla).
 - Commit yazarı Kasım; `Co-Authored-By` satırı yok (Yurt uygulaması kuralı). Push Kasım'ın onayına bağlı.
