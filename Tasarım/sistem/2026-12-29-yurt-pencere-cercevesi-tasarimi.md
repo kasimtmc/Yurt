@@ -1,10 +1,7 @@
 # Yurt pencere çerçevesi (Plan 3)
 
-29 Aralık 2026. Kasım'ın onayını bekliyor. Üst belgeler: `2026-12-28-ilk-iso-tasarimi.md` (aynı klasör) ve
+29 Aralık 2026. Durum: onaylandı. Üst belgeler: `2026-12-28-ilk-iso-tasarimi.md` (aynı klasör) ve
 `../tasarim-cizgisi/yurt-tasarim-cizgisi.md` §1–2.
-
-Etiketler: işaretsiz maddeler Kasım'ın kararı. **(Claude'un kararı)** ile işaretliler önerimdir; Kasım okurken
-kontrol eder.
 
 ## 1. Amaç
 
@@ -18,7 +15,7 @@ Tasarım çizgisindeki `pencere-ornegi.webp` bir görsel dil örneğidir, birebi
 
 **Hedefler**
 - KompozR'a, bir uygulamanın tek bir ayarla açabileceği "kendi çerçevesi" eklenir: üst şerit, pencere düğmeleri,
-  köşe, gölge. Bu iş KompozR liderinden istenir.
+  köşe, gölge. Bu iş KompozR'da yapılır.
 - Konrul, Sergi, Tını ve Raf, Yurt'ta bu çerçeveyle açılır.
 - Raf'ın sekmeleri şeridin içine taşınır.
 
@@ -46,14 +43,14 @@ Tasarım çizgisindeki `pencere-ornegi.webp` bir görsel dil örneğidir, birebi
 2. **B: Şeritsiz.** Kenar çubuğu tepeye uzanır, düğmeler her uygulamanın kendi üst satırına oturur. Daha derli
    toplu görünür, ama her uygulamanın üst satırı ve her ekranı düğmelere yer açacak biçimde değişir. Bu da "iç
    düzen değişmez" kuralına ters düşer.
-3. Ortak kodu bir Yurt kitaplığına ya da her uygulamaya koymak da düşünüldü. Kasım "KompozR'da olmayanı ondan
-   iste" dedi, ortak kod KompozR'a girer.
+3. Ortak kodu bir Yurt kitaplığına ya da her uygulamaya koymak da düşünüldü. KompozR'da olmayan şey KompozR'dan
+   istenir; ortak kod KompozR'a girer.
 
-Kasım A'yı seçti.
+A seçildi.
 
 ## 4. Görünüş
 
-Kasım'ın görselleri (29.12.2026): `ekler/yurt-pencere-bos.webp` (sekmesiz pencere) ve `ekler/yurt-pencere-raf.webp`
+Görseller (29.12.2026): `ekler/yurt-pencere-bos.webp` (sekmesiz pencere) ve `ekler/yurt-pencere-raf.webp`
 (sekmeli pencere, Raf).
 
 ```
@@ -71,19 +68,19 @@ Raf:
 
 - Şeritte uygulamanın adı ve simgesi **yok**. Sekmesiz pencerede şeritte yalnızca sağ üstteki küçült, büyüt/geri
   al ve kapat düğmeleri durur.
-- Şerit pencerenin camıyla bütündür, içerikle arasında ayraç yok. Kasım'ın kararı: şerit camın geri kalanından
-  **çok hafif koyu** olur (öneri: camın üstüne siyahın %3–5'i kadar bir katman **(Claude'un kararı)**).
+- Şerit pencerenin camıyla bütündür, içerikle arasında ayraç yok. Şerit camın geri kalanından
+  **çok hafif koyu** olur (öneri: camın üstüne siyahın %3–5'i kadar bir katman).
 - Raf'ta sekmeler şeridin içinde, düğmelerle aynı satırda. Kenar çubuğu, ana alan ve önizleme şeridin altından
   başlayan, camın üstünde biraz daha açık panellerdir (bunlar Raf'ın kendi içeriği). Sekmeler ana alanın hizasından
   başlar, kenar çubuğunun üstü boş cam kalır.
-- Yükseklik yaklaşık 40 dp **(Claude'un kararı)**.
+- Yükseklik yaklaşık 40 dp.
 - Düğmeler ince çizgili simgeler, uygulamanın içerik rengiyle boyanır.
 - Düğmenin üstüne gelince hafif bir katman çıkar (içerik renginin %10–20'si). Kapat'ta bu katman yumuşak bir kırmızı
-  olur **(Claude'un kararı)**.
-- Pencere etkin değilken düğmeler soluklaşır **(Claude'un kararı)**.
+  olur.
+- Pencere etkin değilken düğmeler soluklaşır.
 - Pencere: köşeler 12 dp, gölge açık, zemin bugünkü gibi saydam ve bulanık (`backdrop = Blur`, tasarım çizgisi §2),
   kenarda ince açık bir çizgi (görsellerdeki gibi). Büyütülünce köşeler 0 olur, gölge kalkar.
-- Tam ekranda (Tını'nın videosu, Sergi'nin görüntüleyicisi) şerit gizlenir **(Claude'un kararı)**.
+- Tam ekranda (Tını'nın videosu, Sergi'nin görüntüleyicisi) şerit gizlenir.
 - Renkler uygulamanın kendi temasından gelir (açık/koyu, duvar kağıdı rengi). Şerit kendi rengini sabitlemez.
 
 ## 5. Davranış
@@ -91,7 +88,7 @@ Raf:
 - Şeridin boş yerinden sürüklenince pencere taşınır.
 - Şeride çift tıklanınca pencere büyür ya da eski boyuna döner.
 - Şeride sağ tıklanınca compositor'ın pencere menüsü açılır (`xdg_toplevel.show_window_menu`), compositor
-  destekliyorsa **(Claude'un kararı)**. Desteklemiyorsa hiçbir şey olmaz.
+  destekliyorsa. Desteklemiyorsa hiçbir şey olmaz.
 - Kenarlardan ve köşelerden yeniden boyutlandırma. KompozR çerçevesiz pencerelerde bunu zaten yapıyor.
 - Küçült ve büyüt düğmeleri compositor'a sorulur. Compositor desteklemiyorsa (xdg_toplevel `wm_capabilities`)
   o düğme görünmez.
@@ -102,15 +99,15 @@ Raf:
 
 - Yalnızca Yurt oturumunda: `XDG_CURRENT_DESKTOP` (iki nokta üst üsteyle ayrılmış liste) içinde `Yurt` varsa.
   Oturum bunu Plan 5'te koyacak; o zamana kadar deneme sırasında elle verilir.
-- Deneme ve sorun ayıklama için bir ortam değişkeniyle zorla açılıp kapatılabilir **(Claude'un kararı)**. Adını
-  KompozR lideri seçer.
+- Deneme ve sorun ayıklama için bir ortam değişkeniyle zorla açılıp kapatılabilir. Adını
+  KompozR belirler.
 - Yurt dışında `Window` bugün ne yapıyorsa onu yapar.
-- Karar yalnızca bu değişkene bakar; compositor'ın sunucu tarafı başlık verip vermediğine bakılmaz **(Claude'un
-  kararı)**. Çerçevesiz pencere compositor'dan başlık istemediği için iki başlık çıkmaz.
+- Karar yalnızca bu değişkene bakar; compositor'ın sunucu tarafı başlık verip vermediğine bakılmaz.
+  Çerçevesiz pencere compositor'dan başlık istemediği için iki başlık çıkmaz.
 
 ## 7. KompozR'dan istenecekler
 
-KompozR lideri API'yi kendi kurallarıyla tasarlar. Yurt'un ihtiyacı şunlar:
+API'yi KompozR kendi kurallarıyla tasarlar. Yurt'un ihtiyacı şunlar:
 
 1. `Window`'a, uygulamanın tek satırla açtığı bir seçenek: "Yurt'ta kendi çerçeveni çiz" (§6'daki koşulla).
    Seçenek açıkken pencere çerçevesiz, saydam, 12 dp köşeli ve gölgeli açılır, şeridi KompozR çizer (§4, §5).
@@ -128,23 +125,22 @@ düzeltilecek.
 
 ## 8. Uygulamalardaki değişiklik
 
-Her uygulama kendi deposunda, kendi dalında değişir. Commit'lerin yazarı Kasım'dır, `Co-Authored-By` satırı
-yoktur (Yurt uygulaması kuralı).
+Her uygulama kendi deposunda, kendi dalında değişir.
 
 - **Hepsi:** KompozR bağımlılığı bileşeni içeren sürüme geçer. Bugün dördü de `v0.5.0` etiketine bağlı. Sürüm
   geçişi bir şey kırarsa onun düzeltmesi o uygulamanın işinin parçasıdır. Uygulamanın her normal penceresinde
-  seçenek açılır **(Claude'un kararı: ana pencere ve Konrul'un telefon ekranı gibi öbür olağan pencereler; tepsi
-  panelleri, açılır pencereler ve resim içinde resim hariç)**.
+  seçenek açılır (ana pencere ve Konrul'un telefon ekranı gibi öbür olağan pencereler; tepsi
+  panelleri, açılır pencereler ve resim içinde resim hariç).
 - **Raf:** Sekme satırı içerikten çıkıp şeridin yuvasına taşınır. Yurt dışında sekmeler bugünkü yerinde kalır.
 - **Konrul, Sergi, Tını:** Seçeneği açmaktan başka değişiklik beklenmiyor.
 
 ## 9. Sıra
 
-1. KompozR lideri bileşeni yapar ve KompozR'ın ana dalına alır. Bu iş KompozR'ın kendi oturumunda yürür; Yurt
-   tarafı isteği gönderir, sonucu iç içe cosmic-comp'ta dener. Uygulamalardaki iş bu bitmeden başlamaz; v0.5.0'ın
-   parçalarıyla geçici bir şerit yazılmaz **(Claude'un kararı)**.
+1. Bileşen KompozR'da yapılır ve KompozR'ın ana dalına alınır. Bu iş KompozR'ın kendi deposunda yürür; Yurt
+   tarafı isteği iletir, sonucu iç içe cosmic-comp'ta dener. Uygulamalardaki iş bu bitmeden başlamaz; v0.5.0'ın
+   parçalarıyla geçici bir şerit yazılmaz.
 2. Dört uygulama sırayla bileşeni kullanmaya başlar. Önce Raf (sekme yuvası en zor kısım), sonra Tını, Sergi,
-   Konrul **(Claude'un kararı)**.
+   Konrul.
 3. Tasarım çizgisinin §1'i ve `2026-12-28-ilk-iso-tasarimi.md` güncellenir.
 
 ## 10. Deneme
@@ -158,7 +154,7 @@ yoktur (Yurt uygulaması kuralı).
 5. Büyütülünce köşeler kare ve gölge yok.
 6. Raf'ta sekmeler şeritte; sekme açma, kapama ve geçiş bugünkü gibi çalışıyor.
 7. Açık ve koyu temada şerit okunuyor.
-8. Aynı uygulama Kasım'ın KDE oturumunda bugünkü gibi sistem çerçevesiyle açılıyor.
+8. Aynı uygulama KDE oturumunda bugünkü gibi sistem çerçevesiyle açılıyor.
 
 Bilinen eksik: cosmic-comp etkin pencerenin çevresine turkuaz odak çerçevesini çizmeye devam eder. Bu Plan 3'ün
 denemesinde başarısızlık sayılmaz. (29.12.2026: yama gerekmiyor; `com.system76.CosmicComp/v1/active_hint = false` ayarı
@@ -172,27 +168,27 @@ Tını `cecad5b`, Sergi `9309cf9`, Konrul `0cb11ad`. Hiçbiri push edilmedi, `ma
 | Madde | Raf | Tını | Sergi | Konrul |
 |---|---|---|---|---|
 | 1. Şeritle açılıyor, cosmic başlığı yok | geçti | geçti | geçti | geçti |
-| 2. Sürükleme, çift tıklama | Kasım'a | Kasım'a | Kasım'a | Kasım'a |
-| 3. Küçült, büyüt, kapat | büyüt ve kapat geçti | büyüt ve kapat geçti | büyüt ve kapat geçti | kapat → tepsi Kasım'a |
-| 4. Boyutlandırma | Kasım'a | Kasım'a | Kasım'a | Kasım'a |
+| 2. Sürükleme, çift tıklama | elle denenecek | elle denenecek | elle denenecek | elle denenecek |
+| 3. Küçült, büyüt, kapat | büyüt ve kapat geçti | büyüt ve kapat geçti | büyüt ve kapat geçti | kapat → tepsi elle denenecek |
+| 4. Boyutlandırma | elle denenecek | elle denenecek | elle denenecek | elle denenecek |
 | 5. Büyütülünce kare köşe | geçti | geçti | geçti | denenmedi |
 | 6. Sekmeler şeritte | geçti (ekransız: aç, kapa, dar pencere) | – | – | – |
 | 7. Açık ve koyu tema | koyu geçti | koyu geçti, açık ekransız | koyu geçti | koyu geçti, açık ekransız |
 | 8. Yurt dışında sistem çerçevesi | geçti | geçti | geçti | geçti |
 
 - Şerit dördünde de içerikten çok hafif koyu: şerit (25,24,17), içerik (29,26,20). Örnek pencerede 2. ve 4. madde
-  Kasım'ın elle denemesiyle daha önce geçmişti; uygulamalarda aynı bileşen var.
+  elle denemeyle daha önce geçmişti; uygulamalarda aynı bileşen var.
 - **Bulgu ve düzeltme:** Uygulama kendi zeminini (camın üstüne yarı saydam boya) yalnızca içeriğin altına
   seriyorsa, KompozR'ın kendiliğinden koyduğu şerit zeminin dışında kalıp içerikten açık görünüyordu (Tını'da
   şerit (35,37,38), içerik (29,26,20)). Kural: zemin seren uygulama `WindowTitleBar()`'ı zemini seren kutunun en
   üstüne kendisi koyar. Dört uygulama da böyle yaptı. Bu kural KompozR'ın kılavuzuna da girmeli.
 - 8. madde iç içe cosmic-comp'ta `XDG_CURRENT_DESKTOP=KDE` ile denendi; dördü de cosmic'in kendi başlığıyla açıldı.
-  Raf ve Sergi oturumları ekransız `KOMPOZ_OWN_FRAME=0` görüntülerinde de düzenin eskisi gibi olduğunu gördü.
-- Kasım'ın elle denemesi gerekenler: şeritten sürükleme (Raf'ta sekmeler arasındaki boşluktan da), çift tıklama,
+  Raf ve Sergi'de ekransız `KOMPOZ_OWN_FRAME=0` görüntülerinde de düzenin eskisi gibi olduğu görüldü.
+- Elle denenmesi gerekenler: şeritten sürükleme (Raf'ta sekmeler arasındaki boşluktan da), çift tıklama,
   kenardan boyutlandırma, Konrul'da kapatınca tepside kalma, Sergi'de görüntüleyicinin tam ekranında şeridin
   gizlenmesi, açık tema.
 
 ## 11. İnşaya bırakılanlar
 
 - Düğme simgelerinin çizimi ve tam boyları.
-- KompozR'daki API'nin adı ve biçimi (lider).
+- KompozR'daki API'nin adı ve biçimi (KompozR belirler).

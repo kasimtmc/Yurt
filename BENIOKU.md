@@ -4,8 +4,6 @@ Rust ile sıfırdan yazılan bir Linux dağıtımı. Masaüstü kompozr üzerine
 başladı: `kabuk/` klasöründe kabuk programları (Tamga ve Yula) var. Kimlik ve planlama
 çalışmaları da bu klasörde duruyor.
 
-Nerede kalındığı, verilen kararlar ve sıradaki işler: `DEVIR.md` (yalnızca yerelde, depoda yok)
-
 ## Klasörler
 
 ```
@@ -52,8 +50,8 @@ cargo build --release -p tamga -p yula
 ```
 
 KompozR, `kabuk/tamga/Cargo.toml` ve `kabuk/yula/Cargo.toml` içinde GitHub'dan bir revizyonla alınır:
-`window-frame` dalı, `cf7a2cda` (v0.6.0'ın üstünde; katman penceresi, köşe düzeltmesi ve Yurt pencere çerçevesi bir
-arada). Bu geçici; KompozR bu işi etiketleyince o etikete geçilecek.
+`window-frame` dalı, `4fa1a46a` (v0.6.0'ın üstünde; katman penceresi, köşe düzeltmesi ve Yurt pencere çerçevesi bir
+arada). Raf, Tını, Sergi ve Konrul da aynı revizyonu kullanır. Bu geçici; KompozR bu işi etiketleyince o etikete geçilecek.
 
 2. İç içe cosmic-comp'ta deneme. Çalışan bir Wayland oturumunda terminalden başlat; pencere olarak
 açılır ve kendi soketini oluşturur (örneğin `wayland-2`):
@@ -129,8 +127,9 @@ sudo betikler/ortam-kur
 sudo betikler/paketleri-derle
 ```
 
-Kaynaklar commit edilmiş hâllerinden alınır: Yurt'unkiler `marka-ve-acilis`, uygulamalar `yurt-cerceve` dalından
-(`~/yurt-derleme/kaynak/`). Uygulamalar KompozR'ın paketleyicisiyle (`cargo xtask package linux --aur`) paketlenir.
+Kaynaklar commit edilmiş hâllerinden alınır (`~/yurt-derleme/kaynak/`): Yurt'unkiler deponun o anki dalından
+(`YURT_DAL` ile değiştirilir), uygulamalar `yurt-cerceve` dalından (`UYGULAMA_DAL`).
+Uygulamalar KompozR'ın paketleyicisiyle (`cargo xtask package linux --aur`) paketlenir.
 Paketleyicinin yazmadığı birkaç şeyi betik ekler: Tamga'ya `NoDisplay`, simgeler için `hicolor-icon-theme`,
 Konrul'a `libpipewire`, Sergi'ye isteğe bağlı `mpv`. `namcap`'in hatası derlemeyi durdurur; uyarıları
 `depo/namcap.txt`'ye yazılır. Günlükler: `~/yurt-derleme/gunluk/<paket>.log`.

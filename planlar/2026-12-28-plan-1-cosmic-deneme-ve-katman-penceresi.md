@@ -1,7 +1,6 @@
 # Plan 1: cosmic-comp denemesi ve KompozR'da katman penceresi
 
-> **Ajanlar için:** Görev görev uygulamak için superpowers:subagent-driven-development ya da
-> superpowers:executing-plans kullanın. Adımlar onay kutusuyla (`- [ ]`) izlenir.
+> Adımlar onay kutusuyla (`- [ ]`) izlenir.
 
 **Amaç:** cosmic-comp'un Yurt'un ihtiyaçlarını karşıladığını doğrulamak ve KompozR'a, Tamga'nın ve Yula'nın
 üstüne kurulacağı herkese açık bir **katman penceresi** API'si (`Window(layer = WindowLayer(…))`) eklemek.
@@ -18,25 +17,23 @@ AppKit, cosmic-comp 1.12 (CachyOS `cosmic` deposu).
 
 ## Genel kısıtlar
 
-- KompozR deposunda `CLAUDE.md` ve `HANDOFF.md`'deki kurallar bağlayıcıdır:
-  - Commit mesajları İngilizcedir ve **Claude ya da Anthropic adı, `Co-Authored-By` satırı içermez**.
-  - Dosyalar adıyla stage edilir. `.claude/` ve `CLAUDE.md` commit'lenmez.
+- KompozR deposunun kuralları bağlayıcıdır:
+  - Commit mesajları İngilizcedir.
+  - Dosyalar adıyla stage edilir.
   - cargo `-j3` ile, `CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=line-tables-only --offline` ayarlarıyla çalışır.
-  - İndirme ya da kurulum kullanıcının açık onayı olmadan yapılmaz. Bu cosmic-comp paketi için de geçerli.
-  - stage20 dalına gönderme serbesttir. main'e ve etikete yalnızca Kasım'ın onayıyla gönderilir.
+  - stage20 dalına gönderme serbesttir. main'e ve etikete ayrıca karar verilerek gönderilir.
   - Kapsam daraltılmaz. API dört masaüstü platformunda da tanımlı bir davranışa sahip olmalıdır.
 - KompozR'da iş `stage20`'den açılan `s20-layer-window` dalında, kendi çalışma ağacında yapılır.
 - İki yazım tek API: Rust'taki `WindowLayer(…)` ile Kotlin'deki `WindowLayer(…)` aynı adlı türdür
   (`#[kompoz_runtime::named(type)]`).
 - Herkese açık yapılara (`WindowSpec`, `WindowProperties`) alan eklemek bir API kırılmasıdır.
   `xtask/api-breaks.txt`'e yazılır.
-- Yurt deposunda Kasım istemeden commit yapılmaz.
-- (KompozR lideri, 28.12.2026) Bu iş 20. aşamaya girmiyor, sonraki aşamaya gidiyor. Dal, stage20 main'e alınınca
-  origin/main'in üstüne rebase edilir ve api-breaks satırları yeniden kontrol edilir. main'e birleştirmeyi KompozR
-  lideri yapar. Windows PC ve telefonda denemeyi yalnızca lider yapar; ne çalıştırılacağı ona yazılır.
-- (KompozR lideri) Her görevin sonunda şunlar çalıştırılır: `cargo fmt`, `cargo clippy -D warnings`, ilgili
+- (28.12.2026) Bu iş 20. aşamaya girmiyor, sonraki aşamaya gidiyor. Dal, stage20 main'e alınınca
+  origin/main'in üstüne rebase edilir ve api-breaks satırları yeniden kontrol edilir. main'e birleştirmeyi ben
+  yaparım. Windows PC ve telefondaki denemeyi de ben yaparım; ne çalıştırılacağı not edilir.
+- Her görevin sonunda şunlar çalıştırılır: `cargo fmt`, `cargo clippy -D warnings`, ilgili
   testler, `cargo xtask` --check takımı (docs, kotlin-index, catalog, components-list, features, affected,
-  manifests, versions) ve `cargo xtask api`. Ardından commit ve test sonuçları lidere yazılır.
+  manifests, versions) ve `cargo xtask api`. Ardından commit yapılır.
 
 ## Gözden geçirmenin odakları
 
@@ -49,7 +46,7 @@ AppKit, cosmic-comp 1.12 (CachyOS `cosmic` deposu).
 4. **Çıktı kaybolursa:** Panelin ekranı çıkarılınca (`closed` olayı) uygulama çökmemeli, pencere kapatılmış
    sayılmalıdır (bugünkü popup davranışı).
 5. **`popup` ile `layer` birlikte verilirse:** `Window` KompozR'ın `require` düzeniyle
-   (`assert!(…, "kompoz: …")`) paniğe girer. İkisi birlikte verilemez (KompozR liderinin isteği).
+   (`assert!(…, "kompoz: …")`) paniğe girer. İkisi birlikte verilemez.
 
 Her birinin testi aşağıda ilgili görevin içinde yer alıyor.
 
@@ -61,8 +58,8 @@ Her birinin testi aşağıda ilgili görevin içinde yer alıyor.
 - Değişecek: `/mnt/Data/Project Yurt/Tasarım/sistem/2026-12-28-ilk-iso-tasarimi.md` (yeni bölüm: "11. cosmic-comp
   denemesi: bulgular")
 
-- [ ] **Adım 1: Kurulum onayı.** Kasım'a sorulur: `sudo pacman -S cosmic-comp` (CachyOS `cosmic`/`extra` deposu,
-  1.12.0). Onay yoksa görev burada durur.
+- [ ] **Adım 1: Kurulum.** `sudo pacman -S cosmic-comp` (CachyOS `cosmic`/`extra` deposu,
+  1.12.0).
 - [ ] **Adım 2: İç içe çalıştırma.** Mevcut KDE oturumunda `cosmic-comp` bir pencere içinde açılır (winit arka ucu).
   Açılan soketin adı günlükten okunur (`WAYLAND_DISPLAY=wayland-N`).
 - [ ] **Adım 3: Uygulamaları içinde açma.** Sergi'nin ve Raf'ın mevcut derlemeleri
@@ -81,7 +78,7 @@ Her birinin testi aşağıda ilgili görevin içinde yer alıyor.
     `zcosmic_toplevel_info_v1`/`zcosmic_toplevel_manager_v1` duyuruluyor mu? Tamga'nın açık pencereler listesi
     bunlara göre yazılacak.
 - [ ] **Adım 5: Bulguları yazma.** Bulgular tasarım belgesinin 11. bölümüne yazılır. "Yama gerekiyor" denen her
-  madde için tek satırlık bir yama notu düşülür (hangi dosya, ne değişecek). Yurt deposunda commit yapılmaz.
+  madde için tek satırlık bir yama notu düşülür (hangi dosya, ne değişecek).
 
 **Bitti sayılır:** 4a–4f'nin her birinin cevabı belgede yazılı.
 
@@ -122,8 +119,8 @@ pub struct WindowLayer {
     pub margin: Dp,
 }
 // #[non_exhaustive]: yalnızca WindowLayer(…) ile kurulur, böylece ileride alan eklemek API kırmaz.
-// Ekran seçimi (screen) yok: KompozR'da ekran kimliği ve ekranları sayan bir API yok, bir noktayla seçmek kırılgan
-// (KompozR lideri). Ekran listesi API'siyle birlikte sonra gelir; o zamana kadar ekranı platform seçer.
+// Ekran seçimi (screen) yok: KompozR'da ekran kimliği ve ekranları sayan bir API yok, bir noktayla seçmek kırılgan.
+// Ekran listesi API'siyle birlikte sonra gelir; o zamana kadar ekranı platform seçer.
 
 impl WindowLayer {
     /// Kenara dik kalınlık: Top/Bottom için Some(Height), Left/Right için Some(Width), ötekiler için None (yer
@@ -283,8 +280,7 @@ fn layer_geometry(layer: &WindowLayer, monitor: IntRect, size: IntSize) -> IntRe
 
 **Dosyalar:**
 - Değişecek: `crates/core/kompoz-platform/src/windows/window.rs`
-- Test: aynı dosyanın test modülü. Gerçek denemeyi lider Windows bilgisayarda Kasım'la birlikte yapar; ajanlar
-  dokunmaz.
+- Test: aynı dosyanın test modülü. Gerçek deneme Windows bilgisayarda elle yapılır.
 
 **Arayüzler:**
 - Üretir: `fn appbar_edge(anchor: LayerAnchor) -> Option<u32>` (`ABE_TOP`, `ABE_BOTTOM`, `ABE_LEFT`, `ABE_RIGHT`;
@@ -336,9 +332,9 @@ fn layer_geometry(layer: &WindowLayer, monitor: IntRect, size: IntSize) -> IntRe
 - [ ] **Adım 1:** Belgeleri ve örneği yazma. Kılavuzdaki örnek bloklarının derlendiği denetimi
   (`cargo xtask` altındaki belge örnekleri denetimi) çalıştırma: PASS.
 - [ ] **Adım 2:** `cargo run -j3 --offline -p layer-panel` hem KDE'de hem iç içe cosmic-comp'ta denenir. Panel
-  üstte yer ayırır, başlatıcı Esc ile kapanır. Ekran görüntüleri Kasım'a gösterilir.
+  üstte yer ayırır, başlatıcı Esc ile kapanır.
 - [ ] **Adım 3:** Commit, ardından `s20-layer-window` dalı gönderilir ve CI izlenir. stage20'ye birleştirme
-  Kasım'ın onayıyla yapılır.
+  ayrıca yapılır.
   `"docs, example: layer windows (panels, launchers); limits on macOS and GNOME"`
 
 ### Task 9: Yurt tarafı: sonucu kaydetme
@@ -346,12 +342,10 @@ fn layer_geometry(layer: &WindowLayer, monitor: IntRect, size: IntSize) -> IntRe
 **Dosyalar:**
 - Değişecek: `/mnt/Data/Project Yurt/Tasarım/sistem/2026-12-28-ilk-iso-tasarimi.md` (§5'teki "KompozR'da panel
   penceresi açacak bir API yok" maddesi, birleşen dalın sha'sıyla "eklendi" olarak güncellenir)
-- Değişecek: `/mnt/Data/Project Yurt/DEVIR.md` (durum tablosu: compositor kararı, plan 1'in sonucu, sıradaki
-  plan: Tamga ve Yula)
 
-- [ ] **Adım 1:** İki belgeyi güncelleme. Yurt deposunda commit Kasım isterse yapılır.
+- [ ] **Adım 1:** Belgeyi güncelleme.
 
-### Task 10: Göreli ve fiziksel bağlar, yazı yönü (KompozR liderinin kararı, 4–6 birleştikten sonra)
+### Task 10: Göreli ve fiziksel bağlar, yazı yönü (4–6 birleştikten sonra)
 
 **Neden:** `LayerAnchor`'da `Left`/`Right` fiziksel, `TopStart`/`TopEnd` göreli; karışık. Compose'daki `Alignment` /
 `AbsoluteAlignment` ayrımı gibi iki ad takımı olur. Yön app_core'da çözülür, platformlar yalnızca fiziksel kenar görür.

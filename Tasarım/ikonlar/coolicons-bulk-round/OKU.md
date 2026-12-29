@@ -1,6 +1,6 @@
 # coolicons, bulk-round stili
 
-plyGround uygulamalarının (Konrul, Sergi, Tını, Raf ve gelecektekiler) ortak ikonları. Kasım'ın kararı, 2026-12-26.
+plyGround uygulamalarının (Konrul, Sergi, Tını, Raf ve gelecektekiler) ortak ikonları. Karar: 26 Aralık 2026.
 
 - Kaynak: coolicons, Kryston Schwarze (https://github.com/krystonschwarze/coolicons), Iconify API'sinden
   2026-12-26'da indirildi. Bulk-round stilindeki 2.084 ikonun hepsi.

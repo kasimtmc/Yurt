@@ -1,6 +1,6 @@
 # Yurt: paketler ve yerel depo (Plan 4)
 
-29 Aralık 2026. Kasım'ın onayını bekliyor. Üst belge: `2026-12-28-ilk-iso-tasarimi.md` (§6, §8, §10, §11).
+29 Aralık 2026. Durum: onaylandı. Üst belge: `2026-12-28-ilk-iso-tasarimi.md` (§6, §8, §10, §11).
 
 ## 1. Amaç
 
@@ -9,11 +9,11 @@ bu depoyu `file://` ile kullanır. Paketler tek komutla yeniden üretilebilir ol
 
 ## 2. Verilmiş kararlar
 
-| Karar | Kim, ne zaman |
+| Karar | Tarih |
 |---|---|
-| Paketler bu bilgisayarın CachyOS ortamında değil, **temiz bir Arch ortamında** derlenir (Arch'ın `devtools`'u, `extra-x86_64-build` / `makechrootpkg`). Böylece paketler ISO'nun Arch kitaplıklarına uyar ve `target-cpu=native` gibi bu makineye özgü ayarlar paketlere girmez | Kasım, 29.12.2026 |
-| cosmic-comp yamasız kalır. Turkuaz odak çerçevesi `active_hint = false` ayarıyla kapanıyor (üst belge §11 eki) | Deneme, 29.12.2026 |
-| Paketler imzalanmaz, depo yayımlanmaz (ISO yalnızca Kasım için) | Kasım, 28.12.2026 |
+| Paketler bu bilgisayarın CachyOS ortamında değil, **temiz bir Arch ortamında** derlenir (Arch'ın `devtools`'u, `extra-x86_64-build` / `makechrootpkg`). Böylece paketler ISO'nun Arch kitaplıklarına uyar ve `target-cpu=native` gibi bu makineye özgü ayarlar paketlere girmez | 29.12.2026 |
+| cosmic-comp yamasız kalır. Turkuaz odak çerçevesi `active_hint = false` ayarıyla kapanıyor (üst belge §11 eki) | 29.12.2026 (deneme) |
+| Paketler imzalanmaz, depo yayımlanmaz (ISO yalnızca benim için) | 28.12.2026 |
 
 ## 3. Hedefler, hedef olmayanlar, karşı hedefler
 
@@ -38,13 +38,13 @@ bu depoyu `file://` ile kullanır. Paketler tek komutla yeniden üretilebilir ol
 
 ## 4. Yaklaşımlar
 
-**Derleme yeri** (Kasım seçti)
+**Derleme yeri**
 - **Temiz Arch ortamı (seçildi):** Paketler ISO ile aynı kitaplıklara karşı ve genel x86-64 için derlenir. `devtools`
-  kurulumu ve Arch temel paketlerinin bir kez indirilmesi gerekir; ortamı kurmak `sudo` ister, Kasım yapar.
+  kurulumu ve Arch temel paketlerinin bir kez indirilmesi gerekir; ortamı kurmak `sudo` ister.
 - Bu bilgisayarda, derleme ayarları genel x86-64'e çevrilerek: hiçbir şey kurulmaz, ama paketler CachyOS
   kitaplıklarına göre derlenmiş olur.
 
-**Uygulama paketlerinin PKGBUILD'i** (Claude'un önerisi)
+**Uygulama paketlerinin PKGBUILD'i**
 - **Uygulamaların kendi yayın akışı, temiz ortamın içinde (önerilen):** Uygulamaların CI'ı bugün iki adımda Arch
   paketi yapıyor (örnek: Sergi `.github/workflows/release.yml`, `linux` ve `arch` işleri): KompozR'ın paketleyicisi
   (`cargo xtask tool install`, sonra `cargo xtask package linux --manifest-path … --aur`) derler, `.tar.gz`'yi ve
@@ -72,7 +72,7 @@ bu depoyu `file://` ile kullanır. Paketler tek komutla yeniden üretilebilir ol
   sabit bir derleme klasörüne klonlar (`~/yurt-derleme/kaynak/<ad>`); çalışma ağacındaki commit edilmemiş değişiklik
   pakete girmez. Paketleyici o klondan, temiz ortamın içinde çalışır.
 - Paket adları paketleyicinin verdiği gibi kalır (`konrul-bin`, `sergi-bin`, …; Tamga ve Yula için de aynı yol)
-  **(Claude'un kararı: uygulamaların kendi Arch paketiyle aynı ad)**. `yurt-oturum` ve `yurt-marka` elle yazılmış
+  (uygulamaların kendi Arch paketiyle aynı ad). `yurt-oturum` ve `yurt-marka` elle yazılmış
   PKGBUILD'ler (`paketler/`), derleme yok.
 - `yurt-oturum` çalışırken `tamga-bin`, `yula-bin` ve `cosmic-comp`'a bağlıdır. Yurt paketleri önce derlenir ve
   `makechrootpkg -I` ile ortama verilir; derleme sırası §7'deki gibi.
@@ -81,14 +81,14 @@ bu depoyu `file://` ile kullanır. Paketler tek komutla yeniden üretilebilir ol
 
 ## 6. Ağ
 
-- Temiz ortamın kurulumu Arch'ın temel paketlerini indirir (Kasım onayladı, 29.12.2026).
+- Temiz ortamın kurulumu Arch'ın temel paketlerini indirir.
 - Derleme sırasında cargo crate'leri, KompozR'ı (GitHub, `cf7a2cda`) ve paketleyicinin `kompoz` aracını
   (`cargo xtask tool install`) indirir; temiz ortamın ağı açıktır. Bu da temiz ortam seçiminin parçası; ilk
   derlemeden sonra cargo önbelleği derleme klasöründe kalır.
 
 ## 7. Sıra
 
-1. Kasım `devtools`'u kurar ve temiz ortamı oluşturur (komutları plan verir; `sudo` ister).
+1. `devtools` kurulur ve temiz ortam oluşturulur (komutları plan verir; `sudo` ister).
 2. `yurt-oturum` ve `yurt-marka` (derleme yok, en kolay).
 3. `tamga` ve `yula`.
 4. Dört uygulama.
@@ -103,7 +103,7 @@ bu depoyu `file://` ile kullanır. Paketler tek komutla yeniden üretilebilir ol
   ötekiler depolarında bakılır) ve Tamga ile Yula'nın paketleyici bildirimleri (`[package.metadata.kompoz]`)
   eksikse eklenmesi.
 - cosmic-comp ayarlarının kurulduğu yer (§5).
-- Betiğin dili: bash (Claude'un kararı; archiso ve devtools da bash).
+- Betiğin dili: bash (archiso ve devtools da bash).
 - Paket sürümleri: uygulamalarda `VERSION` dosyası, Yurt paketlerinde çalışma alanının sürümü (`0.1.0`), `pkgrel` 1.
 
 ## 9. Sonuç (29 Aralık 2026)
@@ -127,13 +127,13 @@ Yolda çıkanlar:
 
 - **Paketleyicinin yazmadıkları.** Betik ekliyor: Tamga'nın masaüstü girdisine `NoDisplay=true`; bütün uygulamalara
   `hicolor-icon-theme` (simgeler orada; `namcap` hata sayıyor); Konrul'a `libpipewire` (programın bağlı olduğu
-  kütüphane); Sergi'ye isteğe bağlı `mpv` (videoları sistemdeki libmpv ile oynatıyor). KompozR liderine bildirilecek.
+  kütüphane); Sergi'ye isteğe bağlı `mpv` (videoları sistemdeki libmpv ile oynatıyor). KompozR'a bildirilecek.
 - **Tını mpv'ye bağlı değil.** KompozR'ın kendi çözücüleri ve GStreamer'la oynatıyor. mpv'yi Sergi kullanıyor; ISO
   kurmazsa Sergi video oynatamaz: Plan 5'in paket listesine.
 - **Bildirimler.** Tamga ve Yula'ya paketleyici bilgileri (kimlik `org.yurt.*`, uygulamaların `App::id`'si), Yurt'un
   `Cargo.toml`'una depo adresi (paketleyicinin AppStream denetimi istiyor), Konrul'a simge (kendi Linux sürümünün
   `airlink.png`'si).
-- **Ortamın kullanıcısı `builduser`.** `makechrootpkg` kopyada bu adı Kasım'ın uid'iyle açıyor; aynı uid'de başka bir
+- **Ortamın kullanıcısı `builduser`.** `makechrootpkg` kopyada bu adı derlemeyi yapan kullanıcının uid'iyle açıyor; aynı uid'de başka bir
   ad olunca kopyadaki `sudo` parola istiyordu.
 - **Dışarıdan kapatılan derleyiciler.** Büyük derlemelerde `rustc` süreçleri `SIGTERM` ile kapatıldı (derleme hatası
   yok, günlükte iz yok, `cargo` ayakta kalıyor). Ad taraması değil (`rustc` adlı boş bir süreç bir saat yaşadı); bellek

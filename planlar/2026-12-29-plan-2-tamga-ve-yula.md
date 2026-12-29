@@ -1,8 +1,5 @@
 # Plan 2: Tamga ve Yula ilk sürüm
 
-> **Ajanlar için:** Görev görev uygulamak için superpowers:subagent-driven-development ya da
-> superpowers:executing-plans kullanın. Adımlar onay kutusuyla (`- [ ]`) izlenir.
-
 **Amaç:** Yurt'un üst paneli Tamga'yı, başlatıcısı Yula'yı ve ikisinin ortak kitaplığı `yurt-kabuk`'u cosmic-comp
 üzerinde çalışır hâle getirmek.
 
@@ -21,27 +18,25 @@ Tamga ile Yula arasındaki durum kanalını ve Yula'nın ayarını tutar. Tamga 
 
 ## Genel kısıtlar
 
-- Dal: Yurt deposunda `marka-ve-acilis`'ten açılan `plan-2-tamga-yula` dalı. Kasım planın yürütülmesini onaylayınca
-  bu daldaki görev commit'leri onaylanmış sayılır. **Push yok.** `main`'e birleştirme Kasım'ın kararı.
-- Commit'ler Türkçe, yazarı Kasım (git'in ayarlı kullanıcısı), **`Co-Authored-By` satırı yok** (Tamga ve Yula görsel
-  sistem bileşeni; Kasım'ın kuralı). Dosyalar adıyla stage edilir; `.superpowers/`, `.claude/`, `target/` commit'lenmez.
+- Dal: Yurt deposunda `marka-ve-acilis`'ten açılan `plan-2-tamga-yula` dalı.
+- Commit'ler Türkçe, yazarı git'in ayarlı kullanıcısı. Dosyalar adıyla stage edilir; `.superpowers/`, `.claude/`,
+  `target/` commit'lenmez.
 - cargo her zaman şöyle çalışır: `CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=line-tables-only timeout 1800 cargo
-  <komut> -j3 --offline`, depo kökünden (`/mnt/Data/Project Yurt`). `/tmp` RAM'dedir; büyük çıktı oraya yazılmaz.
+  <komut> -j3 --offline`, depo kökünden. `/tmp` RAM'dedir; büyük çıktı oraya yazılmaz.
 - İndirme ve kurulum yok. Bir crate önbellekte yoksa (`--offline` derleme "no matching package" ya da "failed to
-  download" derse) iş durur ve yöneticiye bildirilir; yönetici Kasım'a sorar.
+  download" derse) iş durur.
 - İzinli yeni bağımlılıklar yalnızca şunlar (önbellekte var): `wayland-client = "0.31"`, `wayland-backend = "0.3"`,
   `wayland-protocols = { version = "0.32", features = ["client", "staging"] }`, `wayland-scanner = "0.31"`,
   `toml = "1"`, `serde = { version = "1", features = ["derive"] }`, `jiff = "0.2"`. Türkçe sıralama, `.desktop`
   okuma ve simge teması çözümü elle yazılır (crate yok).
 - KompozR bağımlılığı geçici olarak yol bağımlılığıdır:
   `kompoz = { path = "/mnt/Data/Projects/KompozR/.claude/worktrees/s20-layer-window/crates/core/kompoz", features = [...] }`.
-  KompozR'ın o çalışma ağacında **hiçbir dosya değiştirilmez**; orada bir şey eksikse iş durur ve yöneticiye yazılır
-  (yönetici KompozR liderine iletir).
-- Ajanlar masaüstü ayarlarına dokunmaz, Kasım'ın Wayland oturumunda (`WAYLAND_DISPLAY`, `DISPLAY=:0`) pencere açmaz,
-  compositor başlatmaz. Ekran denemelerini (iç içe cosmic-comp) yönetici yapar. Ajanların ekran görüntüsü yolu
+  KompozR'ın o çalışma ağacında **hiçbir dosya değiştirilmez**; orada bir şey eksikse iş durur.
+- Masaüstü ayarlarına dokunulmaz; ana Wayland oturumunda (`WAYLAND_DISPLAY`, `DISPLAY=:0`) pencere açılmaz,
+  compositor başlatılmaz. Ekran denemeleri iç içe cosmic-comp'ta yapılır. Otomatik ekran görüntüsü yolu
   KompozR'ın başsız kipidir: `KOMPOZ_HEADLESS=1 KOMPOZ_SCRIPT="wait 30; shot <yol>.png; quit"`, ve çalışırken
   `WAYLAND_DISPLAY` ile `DISPLAY` boşaltılır (`env -u WAYLAND_DISPLAY -u DISPLAY …`).
-- En fazla 3 ajan aynı anda; arka planda bırakılan süreç yok.
+- Arka planda bırakılan süreç olmamalı.
 - Görev sonu kapısı: `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test
   --workspace` (hepsi yukarıdaki ayarlarla).
 - Kod içi adlar Türkçe (ASCII: `pencereler`, `gorunum`, `uygulama_kimligi`); kullanıcıya görünen metin Türkçe ve
@@ -88,11 +83,11 @@ Tamga ile Yula arasındaki durum kanalını ve Yula'nın ayarını tutar. Tamga 
   `<ext kimliği> | <app_id> | <başlık> | etkin=<e/h> küçük=<e/h>` ve her değişiklikte satırı yeniden yazar.
   Bağlanamazsa ya da bir global yoksa hangisinin eksik olduğunu yazıp 2 ile çıkar.
 
-- [ ] **Adım 1:** XML'leri `/tmp/claude-1000/s/707336260142/scratchpad/cosmic-protocols-indirme/` klasöründen
+- [ ] **Adım 1:** XML'leri `/tmp/cosmic-protocols-indirme/` klasöründen
   `kabuk/yurt-kabuk/protokoller/`'e kopyala. sha256 değerleri şunlar olmalı:
   `f1e9db30d1b69b7e9db1ff5401b1ae9bb13a13b089ad02c05c9163182fa83d91` (info),
   `a625174bbf82304405c919bebcc43af7bf8720bb87243893e94707708fd0b224` (management). Klasör yoksa ya da değerler
-  tutmuyorsa dur ve yöneticiye yaz (yeniden indirmek onay ister). `KAYNAK.md`'ye kaynağı yaz: pop-os/cosmic-protocols,
+  tutmuyorsa dur (yeniden indirmek gerekir). `KAYNAK.md`'ye kaynağı yaz: pop-os/cosmic-protocols,
   commit `7410f60f26c711ee4b69e42453cb913fbfeb1922`, `unstable/` klasörü, lisans: XML'lerin kendi izin metni
   (MIT benzeri), indirme tarihi 29.12.2026.
 - [ ] **Adım 2:** Çalışma alanını ve `yurt-kabuk` crate'ini oluştur; bağları `cosmic_baglari.rs`'te
@@ -107,8 +102,8 @@ Tamga ile Yula arasındaki durum kanalını ve Yula'nın ayarını tutar. Tamga 
   Beklenen: "compositor'a bağlanılamadı" benzeri bir satır ve çıkış kodu 2, panik yok.
 - [ ] **Adım 6:** Commit: `git add -- Cargo.toml Cargo.lock .gitignore kabuk/yurt-kabuk && git commit -m "yurt-kabuk:
   çalışma alanı, COSMIC protokol bağları ve pencere dökümü örneği"`.
-- [ ] **Adım 7 (yönetici):** İç içe cosmic-comp'ta (`cosmic-comp` winit, içinde Sergi ve Raf açık) örneği çalıştır.
-  Sonucu deftere yaz: eşleşme çalışıyor mu (her pencerede etkin/küçük bilgisi geliyor mu). Çalışmıyorsa Görev 2'nin
+- [ ] **Adım 7 (elle deneme):** İç içe cosmic-comp'ta (`cosmic-comp` winit, içinde Sergi ve Raf açık) örneği çalıştır.
+  Sonucu not et: eşleşme çalışıyor mu (her pencerede etkin/küçük bilgisi geliyor mu). Çalışmıyorsa Görev 2'nin
   "tek kaynak" yolu seçilir (Görev 2, Adım 4).
 
 ### Task 2 (Görev 2): Pencereler: model, örnek kaynak ve Wayland arka ucu
@@ -281,7 +276,7 @@ Tamga ile Yula arasındaki durum kanalını ve Yula'nın ayarını tutar. Tamga 
     `gorunum` anahtarı yok → `(Kutu, None)`.
 - [ ] **Adım 2:** Çalıştır: `cargo test -p yurt-kabuk gorunum durum ayar`. Beklenen: FAIL.
 - [ ] **Adım 3:** Uygula; testler geçsin. Şeftali vurgunun değeri tasarım çizgisinde sayıyla yoksa
-  `Tasarım/tasarim-cizgisi/` içinde ara; bulunamazsa `0xE8A27C` kullan ve deftere "Ruling" olarak yaz.
+  `Tasarım/tasarim-cizgisi/` içinde ara; bulunamazsa `0xE8A27C` kullan ve bunu karar olarak not et.
 - [ ] **Adım 4:** Görev sonu kapısı; commit: `yurt-kabuk: görünüm değerleri, Yula durum kanalı ve ayar dosyası`.
 
 ### Task 5 (Görev 5): Tamga
@@ -327,9 +322,9 @@ Tamga ile Yula arasındaki durum kanalını ve Yula'nın ayarını tutar. Tamga 
   Zamanlayıcıyla yoklama yok. Uygulama listesi açılışta bir kez ve pencere listesinde tanınmayan bir `app_id` görülünce
   arka planda yeniden okunur.
 - [ ] **Adım 6: Başsız ekran görüntüsü.** `env -u WAYLAND_DISPLAY -u DISPLAY YURT_ORNEK_PENCERELER=1 KOMPOZ_HEADLESS=1
-  KOMPOZ_SCRIPT="wait 30; shot /tmp/claude-1000/s/707336260142/scratchpad/tamga-ornek.png; quit" cargo run -p tamga`;
+  KOMPOZ_SCRIPT="wait 30; shot /tmp/tamga-ornek.png; quit" cargo run -p tamga`;
   aynısı `YURT_ORNEK_PENCERELER=cok` ile `tamga-cok.png`. Beklenen: ikisi de oluşur; ilkinde Raf vurgulu, Sergi soluk;
-  ikincisinde şerit dışına taşma yok. Görüntü yolları rapora yazılır (yönetici bakar).
+  ikincisinde şerit dışına taşma yok. Görüntü yolları not edilir.
 - [ ] **Adım 7:** Görev sonu kapısı; commit: `Tamga: yüzen üst panel, pencere listesi ve saat`.
 
 ### Task 6 (Görev 6): Yula
@@ -354,8 +349,8 @@ Tamga ile Yula arasındaki durum kanalını ve Yula'nın ayarını tutar. Tamga 
   `Claim::First` ise uygulama `App::new("Yula").id("org.yurt.Yula")` ile kurulur (aynı kimliği ikinci kez talep
   etmeyecek biçimde; `single_instance(true)` ilk talebi tekrarlıyorsa kullanılmaz, gelen ikinci kopyalar
   `SecondInstanceHandler` ile dinlenir). İlk başlatmada Yula görünür açılır; her ikinci kopya iletisi aç/kapa yapar.
-  Ölçüm: Yula açıkken `time yula` 100 ms'nin altında dönmeli; rapora süre yazılır.
-- [ ] **Adım 4: Pencereler (Ruling, aşağıda).** Kapalıyken Yula'nın hiç penceresi yoktur; açılınca:
+  Ölçüm: Yula açıkken `time yula` 100 ms'nin altında dönmeli; süre not edilir.
+- [ ] **Adım 4: Pencereler (karar aşağıda).** Kapalıyken Yula'nın hiç penceresi yoktur; açılınca:
   - `Kutu` ve `Menu`: önce bir "yakalayıcı" pencere: `layer = WindowLayer(anchor = Fill, level = Overlay, keyboard =
     None)`, `transparent = true`, backdrop yok, içerik saydam ve tıklanınca Yula kapanır. Sonra kutu penceresi:
     `transparent = true`, `backdrop = Blur`, köşe 14 dp, `keyboard = Exclusive`, `level = Overlay`;
@@ -366,7 +361,7 @@ Tamga ile Yula arasındaki durum kanalını ve Yula'nın ayarını tutar. Tamga 
   - Layer'ın `margin`'i her kenara uygulandığı için `Menu`'nün sol ve üst boşluğunun ikisi de 8 dp olamaz; KompozR'ın
     `WindowLayer`'ında kenara göre ayrı boşluk yoksa `Menu` kutusu `TopLeft`'e `margin = 8 dp` ile yerleşir ve üstten ek
     44 dp boşluğu kutunun kendi içinde saydam bir dolgu olarak taşır (dolgu tıklanınca kapatır). Hangisi yapıldıysa
-    rapora yazılır.
+    not edilir.
 - [ ] **Adım 5: İçerik ve davranış** (belge §8): arama kutusu odakta, mavi 1.5 dp çerçeve, yer tutucu
   "Uygulama ara…"; `ara()` sonucu; ilk sonuç seçili (şeftali zemin %28); oklar `Secim`'i taşır (`Kutu`/`TamEkran`'da
   sağ/sol bir, aşağı/yukarı bir satır; `Menu`'de aşağı/yukarı); Enter ya da tıklama `baslat` ve kapatır; Esc
@@ -378,11 +373,11 @@ Tamga ile Yula arasındaki durum kanalını ve Yula'nın ayarını tutar. Tamga 
   böylece yeni kurulan uygulama Yula yeniden başlatılmadan görünür. Açılıp kapandıkça `DurumYayini::bildir`.
 - [ ] **Adım 7: Başsız ekran görüntüleri.** Testdata'daki uygulamalarla (`XDG_DATA_DIRS=kabuk/yurt-kabuk/testdata`),
   `XDG_CONFIG_HOME` geçici bir klasöre ve `yula.toml` sırayla üç değere ayarlanarak: `env -u WAYLAND_DISPLAY -u
-  DISPLAY KOMPOZ_HEADLESS=1 KOMPOZ_SCRIPT="wait 30; shot /tmp/claude-1000/s/707336260142/scratchpad/yula-<değer>.png;
-  quit" cargo run -p yula`. Beklenen: üç görüntü; rapora yolları.
+  DISPLAY KOMPOZ_HEADLESS=1 KOMPOZ_SCRIPT="wait 30; shot /tmp/yula-<değer>.png;
+  quit" cargo run -p yula`. Beklenen: üç görüntü; yolları not et.
 - [ ] **Adım 8:** Görev sonu kapısı; commit: `Yula: üç görünümlü başlatıcı`.
 
-**Ruling (plan yazarı):** Belge §8 "tek, tam ekran saydam pencere, bulanıklık yalnızca kutuda" diyor. KompozR'ın
+**Karar:** Belge §8 "tek, tam ekran saydam pencere, bulanıklık yalnızca kutuda" diyor. KompozR'ın
 bulanıklığı her zaman pencerenin tamamına uygulanıyor (`kompoz-ui/src/window/backdrop.rs`); tek pencereyle kutu
 görünümünde bütün ekran bulanırdı. Bu yüzden `Kutu` ve `Menu` iki pencereyle yapılır: bulanıklıksız tam ekran bir
 yakalayıcı ve onun üstünde bulanık kutu. Belgenin istediği iki şey korunur: dışarı tıklamak her görünümde kapatır,
@@ -397,7 +392,7 @@ tıklanamaz; Görev 7'nin denemesi bunu yakalar.
 
 - [ ] **Adım 1:** BENIOKU'ya ekle: `cargo build --release -p tamga -p yula`; iç içe cosmic-comp'ta `XDG_CURRENT_DESKTOP=Yurt
   tamga &` ve `yula`; `~/.config/yurt/yula.toml` ve üç değeri; Super kısayolunun cosmic ayarlarında `yula` komutuna
-  bağlanması (yolu yöneticinin denemesinden; Plan 5 bunu oturum paketine taşıyacak).
-- [ ] **Adım 2 (yönetici):** İç içe cosmic-comp'ta belge §10'daki sekiz maddeyi dene; her birinin sonucunu "Deneme
-  sonuçları"na yaz (geçti / kaldı ve ne gördün). Kalan madde varsa ilgili görevin uygulayıcısına düzeltme turu açılır.
+  bağlanması (yolu denemeden; Plan 5 bunu oturum paketine taşıyacak).
+- [ ] **Adım 2 (elle deneme):** İç içe cosmic-comp'ta belge §10'daki sekiz maddeyi dene; her birinin sonucunu "Deneme
+  sonuçları"na yaz (geçti / kaldı ve ne gördün). Kalan madde varsa ilgili görev için düzeltme turu açılır.
 - [ ] **Adım 3:** Commit: `Tamga ve Yula: BENIOKU ve deneme sonuçları`.

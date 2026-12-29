@@ -1,10 +1,10 @@
 # Yurt: ilk ISO tasarımı
 
-28 Aralık 2026. Kasım'ın onayını bekliyor.
+28 Aralık 2026. Durum: onaylandı.
 
 ## 1. Amaç
 
-Yurt, Kasım'ın KompozR ile yazdığı uygulamaların (Konrul, Sergi, Tını, Raf ve sonra gelecekler) tek bir tasarım
+Yurt, KompozR ile yazdığım uygulamaların (Konrul, Sergi, Tını, Raf ve sonra gelecekler) tek bir tasarım
 çizgisiyle bütün bir masaüstü olarak birlikte yaşadığı, Rust tabanlı modern bir Linux dağıtımı. İlk ISO bunun ilk
 somut hâli: açılıp Yurt'un kendi masaüstüne inen ve Yurt'un uygulamalarını taşıyan bir sistem.
 
@@ -12,7 +12,7 @@ somut hâli: açılıp Yurt'un kendi masaüstüne inen ve Yurt'un uygulamaların
 Üstte Tamga (panel), Yula'dan (başlatıcı) Konrul, Sergi, Tını ve Raf açılabilir. Pencereler serbest, cam zeminli ve
 Yurt renklerinde görünür.
 
-## 2. Verilmiş kararlar (Kasım)
+## 2. Verilmiş kararlar
 
 | Karar | Tarih |
 |---|---|
@@ -23,8 +23,8 @@ Yurt renklerinde görünür.
 | Konrul, Sergi, Tını ve Raf Yurt masaüstünde **kendi çerçevelerini** çizer (tasarım çizgisi §1); dört depoda değişiklik | 28.12.2026 |
 | Ayarlar yetmezse Yurt **kendi yamalı cosmic-comp paketini** taşır (başlıklar, odak çerçevesi, blur) | 28.12.2026 |
 | Plymouth'tan masaüstüne geçişte **kısa bir siyah an olabilir**; kare kare kesintisizlik aranmaz | 28.12.2026 |
-| İlk ISO **yalnızca Kasım için**; yayımlanmayacak. Lisans kontrolü ve paket imzası sonraya | 28.12.2026 |
-| Marka, renkler, açılış animasyonu, tasarım çizgisi, bileşen adları | önceden (DEVIR.md, Tasarım/) |
+| İlk ISO **yalnızca benim için**; yayımlanmayacak. Lisans kontrolü ve paket imzası sonraya | 28.12.2026 |
+| Marka, renkler, açılış animasyonu, tasarım çizgisi, bileşen adları | önceden (Tasarım/) |
 
 ## 3. Hedefler, hedef olmayanlar, karşı hedefler
 
@@ -63,7 +63,7 @@ Yurt renklerinde görünür.
 **Compositor** (ayrıntı: `compositor-secenekleri.md` (aynı klasörde))
 - **cosmic-comp, sonra Smithay ile kendi compositor'ımız (seçildi):** Serbest pencereli, olgun, KompozR'ın istediği
   protokollerin hepsini destekliyor. ISO'yu geciktirmez.
-- niri: Kaydırmalı döşeme. Kasım döşeme istemediği için elendi.
+- niri: Kaydırmalı döşeme. Döşeme istemediğim için elendi.
 - Baştan kendi compositor'ımız: ISO'yu aylarca geciktirir. Sonraya bırakıldı.
 
 **Kabuk**
@@ -76,7 +76,7 @@ Yurt renklerinde görünür.
   WindowLayer(anchor, level, keyboard, reserve_space, margin))`. Kenara yapışma (göreli Start/End ve fiziksel
   Left/Right adları; yön `Window(…)`'un çağrıldığı yerdeki `LocalLayoutDirection`'dan), yer ayırma, seviye ve klavye
   seçimi var. Wayland'de wlr-layer-shell, X11'de dock + strut, Windows'ta AppBar, macOS'ta pencere seviyesiyle
-  çalışıyor. Dal `layer-window`, `31fc0796` (KompozR deposu); KompozR lideri birleştirecek. Örnek:
+  çalışıyor. Dal `layer-window`, `31fc0796` (KompozR deposu); KompozR'a birleştirilecek. Örnek:
   `examples/layer-panel`; sınırlar KompozR'ın `docs/limits.md`'sinde. Önceki durum: wlr-layer-shell yalnızca resim
   içinde resim ve tepsi açılır pencereleri için kullanılıyordu, uygulamaya açık bir API yoktu.
 - KompozR'ın tepsisi (`kompoz-tray`) ve bildirimleri (`kompoz-notifications`) **istemci** tarafı. Bir
@@ -88,10 +88,10 @@ Yurt renklerinde görünür.
   `Projects/FileManager`.
 - Dört uygulama bugün sistemin çerçevesini kullanıyor; hiçbiri `undecorated` değil. Yurt masaüstünde kendi
   çerçevelerini (`Window(undecorated = true, transparent = true, frameStyle = …)`) çizmeleri için her birinin Yurt'ta
-  çalıştığını anlaması gerekir. Önerim: oturum `XDG_CURRENT_DESKTOP=Yurt` koyar; bunu tek yerde okuyan küçük bir
+  çalıştığını anlaması gerekir. Karar: oturum `XDG_CURRENT_DESKTOP=Yurt` koyar; bunu tek yerde okuyan küçük bir
   yardımcı KompozR'a ya da ortak bir crate'e girer. Sekmeli üst şerit yalnızca Raf'ta (birden çok sekmesi olan
-  uygulama); ötekilerde sekmesiz, düğmeli üst şerit. Her uygulamanın iç düzeni değişmez; değişirse Kasım'la
-  ayrıca konuşulur. (29.12.2026: yerine geçen karar `2026-12-29-yurt-pencere-cercevesi-tasarimi.md`'de: her
+  uygulama); ötekilerde sekmesiz, düğmeli üst şerit. Her uygulamanın iç düzeni değişmez; değişirse
+  ayrıca kararlaştırılır. (29.12.2026: yerine geçen karar `2026-12-29-yurt-pencere-cercevesi-tasarimi.md`'de: her
   pencerede KompozR'ın çizdiği aynı Yurt şeridi, sekme yalnızca Raf'ta şeridin içinde.)
 - cosmic-comp'un kendi çizdiği başlıklar ve odak çerçevesi önce ayarlarla kapatılır; yetmezse Yurt'un yamalı
   cosmic-comp paketi (`paketler/cosmic-comp-yurt`) kullanılır. Yamalar küçük ve ayrı tutulur ki güncellemelerde
@@ -100,7 +100,7 @@ Yurt renklerinde görünür.
   sorun bildirilmiş (pop-os/cosmic-comp#2567). İlk iş olarak KompozR'ın cam zemini cosmic-comp'ta denenmeli; çalışmazsa düzeltme yamalı pakete girer.
 - Bileşen tablosunda dosya yöneticisi hâlâ "Sandık" diye geçiyor, oysa o işi Raf yapıyor. Tablo düzeltilmeli.
 
-## 6. Yapı (önerim, Kasım değiştirebilir)
+## 6. Yapı
 
 Yurt deposu (`/mnt/Data/Project Yurt`) bir Rust çalışma alanı olur:
 
@@ -127,10 +127,10 @@ betikler/           paketleri-derle, iso-uret, qemu-ac
   2. Oturum açılırken Tamga, siyah zeminde son kareden başlayıp çıkışı (D'nin panel simgesine uçuşu) kendi
      çizer. Hedef konum Tamga'nın Yurt simgesinin gerçek yeri olur. Bu sayede `yurtHazir({x, y, boyut})`
      sözleşmesi korunur.
-  Arada kısa bir siyah an kabul (Kasım). Plymouth'un kareleri sabit çözünürlükte üretilir, ortalanır ve siyah zeminle
+  Arada kısa bir siyah an kabul. Plymouth'un kareleri sabit çözünürlükte üretilir, ortalanır ve siyah zeminle
   çevrelenir; çıkış animasyonu Tamga'da ekranın gerçek boyutuna göre çizildiği için çözünürlük sorunu yok.
 
-## 7. Tamga ve Yula: ilk sürümde ne var (önerim)
+## 7. Tamga ve Yula: ilk sürümde ne var
 
 **Tamga (üst panel)**
 - Solda Yurt simgesi (22 piksellik panel ikonu). Tıklanınca Yula açılır.
@@ -145,7 +145,7 @@ betikler/           paketleri-derle, iso-uret, qemu-ac
 
 Ses, ağ, pil ve güç menüsü ilk sürümde yok. Bunlar Tüzük ve hızlı ayarlarla gelecek.
 
-## 8. Sıra (önerim)
+## 8. Sıra
 
 1. cosmic-comp'u Arch'ta tek başına çalıştırıp KompozR uygulamalarının cam zeminini, çerçevelerini ve
    layer-shell'i denemek (bulguları bu belgeye yazmak).
@@ -156,7 +156,7 @@ Ses, ağ, pil ve güç menüsü ilk sürümde yok. Bunlar Tüzük ve hızlı aya
 6. archiso profili, otomatik giriş, oturum.
 7. Plymouth teması ve çıkış animasyonunun Tamga'ya bağlanması.
 
-## 9. Claude'un verdiği kararlar (Kasım onaylamadı, okurken kontrol edin)
+## 9. Ek kararlar
 
 - Depo yapısı (§6): Tamga, Yula ve `yurt-kabuk` Yurt deposunda bir Rust çalışma alanı.
 - Tamga ve Yula'nın ilk sürüm içeriği (§7) ve iş sırası (§8).
@@ -164,7 +164,7 @@ Ses, ağ, pil ve güç menüsü ilk sürümde yok. Bunlar Tüzük ve hızlı aya
 - Canlı sistemde greetd ile otomatik giriş.
 - Açılış animasyonunun Plymouth ve Tamga arasında ikiye bölünmesi.
 
-## 10. Uygulayıcıya bırakılanlar
+## 10. Uygulama sırasında belirlenecekler
 
 - Hangi COSMIC'e özgü protokollerin (açık pencere listesi, pencereyi öne getirme) `yurt-kabuk`'un arkasında
   kullanılacağı ve bunların hangi standart protokollerle (`ext-foreign-toplevel-list`, `wlr-foreign-toplevel-management`)

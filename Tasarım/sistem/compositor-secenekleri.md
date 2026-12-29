@@ -1,9 +1,9 @@
 # Yurt için compositor seçenekleri (Rust)
 
 28 Aralık 2026. Karar: Yurt Arch tabanlı olacak. Bu belge, masaüstünün altındaki Wayland compositor için
-Rust ile yazılmış seçenekleri karşılaştırıyor. **Karar (Kasım, 28 Aralık 2026): önce cosmic-comp, sonra Smithay ile Yurt'un kendi compositor'ı** (aşağıdaki "Bir ara yol").
+Rust ile yazılmış seçenekleri karşılaştırıyor. **Karar (28 Aralık 2026): önce cosmic-comp, sonra Smithay ile Yurt'un kendi compositor'ı** (aşağıdaki "Bir ara yol").
 
-**Kasım (28 Aralık 2026): döşeme (tiling) compositor istemiyor.** Yurt'ta pencereler serbest (yüzen) olacak. Bu yüzden
+**Döşeme (tiling) compositor istemiyorum (28 Aralık 2026).** Yurt'ta pencereler serbest (yüzen) olacak. Bu yüzden
 niri ana seçenek olmaktan çıktı; geriye cosmic-comp ve Smithay ile kendi compositor'ımız kaldı.
 
 ## Önce: compositor ne yapar, KompozR ondan ne ister

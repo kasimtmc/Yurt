@@ -1,7 +1,7 @@
 # Yurt tasarım çizgisi
 
-Kasım'ın kararı (2026-12-26/27): Yurt projesinde kullanılacak bütün uygulamaların (Konrul, Sergi, Tını, Raf ve
-gelecektekiler) ortak tasarım dili. Her uygulama bu çizgiyi paylaşır; uygulamaya özel iç düzenler Kasım'la ayrıca
+Karar (26–27 Aralık 2026): Yurt projesinde kullanılacak bütün uygulamaların (Konrul, Sergi, Tını, Raf ve
+gelecektekiler) ortak tasarım dili. Her uygulama bu çizgiyi paylaşır; uygulamaya özel iç düzenler ayrıca
 kararlaştırılır. Görseller: `gorseller/`, ikonlar: `../ikonlar/coolicons-bulk-round/`.
 
 ## 1. Pencere (masaüstü)
@@ -9,7 +9,7 @@ kararlaştırılır. Görseller: `gorseller/`, ikonlar: `../ikonlar/coolicons-bu
   çubuğunu ve pencere düğmelerini kullanır. Kendi çizilen başlık çubuğu, kendi küçült/büyüt/kapat düğmeleri,
   undecorated pencere yok.
 - **Üst çubuk dahil tamamen kendi penceresi** yalnızca Yurt masaüstünde (`XDG_CURRENT_DESKTOP` içinde `Yurt`).
-  Kasım'ın kararı (2026-12-29): her pencerenin en üstünde KompozR'ın çizdiği aynı cam şerit (camdan çok hafif
+  Karar (29 Aralık 2026): her pencerenin en üstünde KompozR'ın çizdiği aynı cam şerit (camdan çok hafif
   koyu); ad, simge ve ayraç yok, sağ üstte küçült/büyüt/kapat; köşeler 12 dp, gölgeli (görseller: `../sistem/ekler/yurt-pencere-*.webp`). Uygulamaların iç düzeni değişmez.
   `pencere-ornegi.webp` bir görsel dil örneğidir (sol üstteki macOS düğmeleri yok sayılır), birebir ekran değil.
   Ayrıntılar: `../sistem/2026-12-29-yurt-pencere-cercevesi-tasarimi.md`. KompozR'daki bileşen yapılıyor
@@ -25,7 +25,7 @@ kararlaştırılır. Görseller: `gorseller/`, ikonlar: `../ikonlar/coolicons-bu
   - koyu temada biraz siyah,
   - tema renklerini duvar kağıdından alıyorsa (dinamik renk açıkken) duvar kağıdından gelen renk
     (temanın `background`'u).
-  Oranlar (Kasım, 2026-12-27): bulanıkken açıkta %75, koyuda %65; sistem bulanıklaştırmıyorsa (GNOME/Mutter, Windows 10:
+  Oranlar (27 Aralık 2026): bulanıkken açıkta %75, koyuda %65; sistem bulanıklaştırmıyorsa (GNOME/Mutter, Windows 10:
   `LocalWindowBackdrop.current.isBlurred` false) %92, okunurluk için.
 - Pencerenin ve ekranların kendi zeminleri saydam bırakılır (Surface/Scaffold `containerColor` saydam ya da yarı
   saydam); içerik panelleri ve kenar çubukları aynı rengin çok hafif katmanlarıdır (%10-20).
@@ -51,7 +51,7 @@ kararlaştırılır. Görseller: `gorseller/`, ikonlar: `../ikonlar/coolicons-bu
 - Vurgu: seçimde sıcak şeftali tonu, onay ve odakta mavi.
 
 ## Uygulamaya özel: üç sütun düzeni (yalnızca Raf)
-`pencere-ornegi.webp`'teki üç sütun (Kasım: yalnızca Raf'ın kuralı):
+`pencere-ornegi.webp`'teki üç sütun (yalnızca Raf'ın kuralı):
 1. Sol kenar çubuğu: biraz daha koyu cam; gezinme öğeleri, seçili öğe şeftali tonlu yuvarlak zeminde; ince
    çizgiyle ayrılmış küçük başlıklı gruplar; en altta Ayarlar.
 2. Orta: araç çubuğu (geri, ileri, üst, tıklanabilir yol, geniş yuvarlak arama kutusu, ızgara/liste geçişi);

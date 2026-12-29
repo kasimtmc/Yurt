@@ -1,7 +1,7 @@
 # Plan 3: Yurt pencere çerçevesi (dört uygulama) uygulama planı
 
-> **Ajanlar için:** Bu plan görev görev uygulanır; adımlar `- [ ]` ile izlenir. Her görev kendi uygulamasının
-> deposunda, o deponun kurallarıyla yapılır.
+> Bu plan görev görev uygulanır; adımlar `- [ ]` ile izlenir. Her görev kendi uygulamasının deposunda, o deponun
+> kurallarıyla yapılır.
 
 **Amaç:** Raf, Tını, Sergi ve Konrul, Yurt oturumunda KompozR'ın kendi çerçevesiyle açılsın; Raf'ın sekmeleri
 şeride girsin; Yurt dışında hiçbir şey değişmesin.
@@ -19,11 +19,10 @@ sekme satırını `WindowTitleBar`'a koyar.
 
 - KompozR bağımlılığı (her uygulamada `kompoz`, varsa `kompoz-platform`, `kompoz-json`):
   `git = "https://github.com/kasimtmc/KompozR", rev = "cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"` (window-frame,
-  v0.6.0'ın üstünde; 29.12.2026'da 6e67077b'nin yerine geçti, API aynı). Kasım GitHub'dan indirmeye izin verdi.
+  v0.6.0'ın üstünde; 29.12.2026'da 6e67077b'nin yerine geçti, API aynı).
   Aşağıda `6e67077b` geçen yerlerde bu revizyon kullanılır.
 - İş her depoda **`yurt-cerceve`** adlı bir dalda yapılır, `main`'e alınmaz. KompozR bu işi 21. aşamayla
-  `main`'e alıp etiketlediğinde bağımlılık o etikete çevrilir ve dal birleştirilir (ayrı bir iş, Kasım'ın onayıyla).
-- Commit yazarı Kasım; `Co-Authored-By` satırı yok (Yurt uygulaması kuralı). Push Kasım'ın onayına bağlı.
+  `main`'e alıp etiketlediğinde bağımlılık o etikete çevrilir ve dal birleştirilir (ayrı bir iş).
 - Çerçeve yalnızca normal pencerelerde açılır: tepsi paneli (`popup`), açılır pencereler ve resim içinde resim
   hariç. KompozR `popup`/`layer` pencerelerinde seçeneği zaten yok sayar.
 - Uygulamalar şeridin rengini, yüksekliğini, düğmelerini kendileri çizmez; renkler pencerenin en dıştaki
@@ -80,9 +79,9 @@ sekme satırını `WindowTitleBar`'a koyar.
     şeridin içinde; içerik sütununda sekme satırı yok.
   - `tabs_stay_above_the_folder_without_an_own_frame`: `KOMPOZ_OWN_FRAME=0` ile sekme satırı bugünkü yerinde
     (araç çubuğunun üstünde).
-  - Test altyapısı şerit kararını taklit etmeye izin vermiyorsa bunu raporda yaz ve testi ekransız çalıştırmayla
+  - Test altyapısı şerit kararını taklit etmeye izin vermiyorsa testi ekransız çalıştırmayla
     değiştir: `KOMPOZ_HEADLESS=1 KOMPOZ_OWN_FRAME=1 KOMPOZ_SCRIPT="wait 30; shot own.png; quit"` ve
-    `KOMPOZ_OWN_FRAME=0` ile aynısı; iki görüntü rapora eklenir.
+    `KOMPOZ_OWN_FRAME=0` ile aynısı; iki görüntü deneme sonuçlarına eklenir.
 - [ ] **Adım 3:** Testi çalıştır, başarısız olduğunu gör.
 - [ ] **Adım 4: Uygula.**
   - `main.rs`: `Window(…)`'a `own_frame = true`.
@@ -144,7 +143,7 @@ sekme satırını `WindowTitleBar`'a koyar.
 - [ ] **Adım 2:** `Window(…)`'a `own_frame = true`.
 - [ ] **Adım 3:** Görüntüleyicinin tam ekranı: Sergi tam ekrana `WindowPlacement::Fullscreen` ile geçiyorsa
   şerit KompozR'ca gizlenir, ek bir şey gerekmez. Başka bir yolla (ör. ayrı bir pencere ya da kendi
-  büyütmesiyle) geçiyorsa bunu raporda yaz; düzeltmeye girişme.
+  büyütmesiyle) geçiyorsa bunu deneme sonuçlarına yaz; düzeltmesi bu planın dışında.
 - [ ] **Adım 4:** Sergi'nin testleri ve clippy geçmeli (bilinen `stickers::tests::unpacks_a_pack` dışında).
   Ekransız denetim Görev 2'deki gibi (`KOMPOZ_OWN_FRAME=1` ve `0`).
 - [ ] **Adım 5: Commit.**
@@ -176,13 +175,10 @@ sekme satırını `WindowTitleBar`'a koyar.
   git commit -m "Konrul: Yurt'ta KompozR'ın kendi çerçevesi"
   ```
 
-### Görev 5: İç içe cosmic-comp denemesi (Yurt oturumu yapar)
-
-Ajanlar compositor başlatmaz; bunu Yurt oturumu yapar.
+### Görev 5: İç içe cosmic-comp denemesi
 
 - [ ] **Adım 1:** Dört uygulamayı `yurt-cerceve` dallarından derle; iç içe cosmic-comp'ta
   `XDG_CURRENT_DESKTOP=Yurt` ile tasarım belgesinin §10 listesini her biri için dene (şerit, sürükleme, çift
   tıklama, düğmeler, boyutlandırma, büyütülünce köşe, Raf'ın sekmeleri, açık/koyu tema).
-- [ ] **Adım 2:** Aynı dört uygulamayı Kasım'ın KDE oturumunda aç; sistem çerçevesiyle, bugünkü gibi açılmalı.
-- [ ] **Adım 3:** Sonuçları tasarım belgesine "Deneme sonuçları" olarak yaz (Yurt deposu, commit yazarı Kasım,
-  `Co-Authored-By` yok), Kasım'a ve KompozR liderine bildir.
+- [ ] **Adım 2:** Aynı dört uygulamayı KDE oturumunda aç; sistem çerçevesiyle, bugünkü gibi açılmalı.
+- [ ] **Adım 3:** Sonuçları tasarım belgesine "Deneme sonuçları" olarak yaz (Yurt deposu).
