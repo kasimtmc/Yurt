@@ -8,10 +8,14 @@ kararlaştırılır. Görseller: `gorseller/`, ikonlar: `../ikonlar/coolicons-bu
 - **Üst çubuk sistemin:** Windows'ta ve Linux masaüstlerinde (KDE, GNOME vb.) uygulamalar o ortamın kendi başlık
   çubuğunu ve pencere düğmelerini kullanır. Kendi çizilen başlık çubuğu, kendi küçült/büyüt/kapat düğmeleri,
   undecorated pencere yok.
-- **Üst çubuk dahil tamamen kendi penceresi** (`pencere-ornegi.webp`'teki sekmeli üst şerit, yuvarlak köşeler,
-  sağ üstte pencere düğmeleri; sol üstteki macOS düğmeleri yok sayılır) yalnızca Yurt masaüstünde ayarlanacak.
-  KompozR'da hazır: `Window(undecorated = true, transparent = true, frameStyle = WindowFrameStyle(…))`.
-- Sekme, uygulamada gerçekten birden çok sekme varsa (Raf gibi) içeriğin üstünde durur; yoksa konmaz.
+- **Üst çubuk dahil tamamen kendi penceresi** yalnızca Yurt masaüstünde (`XDG_CURRENT_DESKTOP` içinde `Yurt`).
+  Kasım'ın kararı (2026-12-29): her pencerenin en üstünde KompozR'ın çizdiği aynı cam şerit; solda uygulamanın
+  simgesi ve adı, sağda küçült/büyüt/kapat; köşeler 12 dp, gölgeli. Uygulamaların iç düzeni değişmez.
+  `pencere-ornegi.webp` bir görsel dil örneğidir (sol üstteki macOS düğmeleri yok sayılır), birebir ekran değil.
+  Ayrıntılar: `../sistem/2026-12-29-yurt-pencere-cercevesi-tasarimi.md`. KompozR'daki bileşen yapılıyor
+  (`window-frame` dalı); adı ve kullanımı orada belli olacak.
+- Sekme, uygulamada gerçekten birden çok sekme varsa (Raf gibi) şeridin içinde durur; yoksa konmaz (Tını, Sergi,
+  Konrul gibi uygulamalarda sekme yok).
 
 ## 2. Cam zemin
 - Pencere saydamdır ve arkasındaki masaüstü sistemce bulanıklaştırılır:

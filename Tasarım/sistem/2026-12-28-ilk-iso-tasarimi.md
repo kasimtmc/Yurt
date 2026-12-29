@@ -91,7 +91,8 @@ Yurt renklerinde görünür.
   çalıştığını anlaması gerekir. Önerim: oturum `XDG_CURRENT_DESKTOP=Yurt` koyar; bunu tek yerde okuyan küçük bir
   yardımcı KompozR'a ya da ortak bir crate'e girer. Sekmeli üst şerit yalnızca Raf'ta (birden çok sekmesi olan
   uygulama); ötekilerde sekmesiz, düğmeli üst şerit. Her uygulamanın iç düzeni değişmez; değişirse Kasım'la
-  ayrıca konuşulur.
+  ayrıca konuşulur. (29.12.2026: yerine geçen karar `2026-12-29-yurt-pencere-cercevesi-tasarimi.md`'de: her
+  pencerede KompozR'ın çizdiği aynı Yurt şeridi, sekme yalnızca Raf'ta şeridin içinde.)
 - cosmic-comp'un kendi çizdiği başlıklar ve odak çerçevesi önce ayarlarla kapatılır; yetmezse Yurt'un yamalı
   cosmic-comp paketi (`paketler/cosmic-comp-yurt`) kullanılır. Yamalar küçük ve ayrı tutulur ki güncellemelerde
   taşınabilsin.
