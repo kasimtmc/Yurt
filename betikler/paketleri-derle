@@ -94,11 +94,21 @@ uygulama_paketle() {
 		kullanici_olarak gio trash "$cikti"
 	fi
 	kullanici_olarak install -d "$cikti"
-	arch-nspawn "$CHROOT/root" --bind="$DERLEME" \
+	# Derleyici süreçleri iki kez dışarıdan SIGTERM'le kapatıldı (derleme hatası yok, kaydı yok; aynı uid'deki
+	# bir `pkill rustc` olabilir): öyle biterse cargo kaldığı yerden sürsün diye iki kez daha denenir.
+	local deneme=1 gunluk=$DERLEME/gunluk/$ad.deneme
+	until arch-nspawn "$CHROOT/root" --bind="$DERLEME" \
 		runuser -u builduser -- env HOME=/home/builduser CARGO_HOME="$DERLEME/cargo" PATH="$DERLEME/cargo/bin:/usr/bin" \
 		bash -euo pipefail -c "cd '$DERLEME/kompozr' && cargo xtask tool install && cargo xtask package linux \
 			--manifest-path '$DERLEME/kaynak/$ad/$manifest' --no-appimage --no-flatpak --no-deb --no-rpm --aur \
-			--out '$cikti'"
+			--out '$cikti'" 2>&1 | tee "$gunluk"; do
+		if (( deneme >= 3 )) || ! grep -q "SIGTERM: termination signal" "$gunluk"; then
+			return 1
+		fi
+		deneme=$((deneme + 1))
+		echo "== $ad: derleyici dışarıdan durduruldu (SIGTERM), $deneme. deneme"
+	done
+	rm -f "$gunluk"
 	aur=$(ls -d "$cikti"/*-aur)
 	# (simgeler hicolor'da; paketleyici bu bağımlılığı yazmıyor, namcap hata sayıyor)
 	if ! grep -q hicolor-icon-theme "$aur/PKGBUILD"; then
