@@ -14,6 +14,9 @@ kabuk/                      Kabuk programları (Rust)
                             Tamga–Yula durum kanalı, Yula ayarı
   tamga/                    Üst panel
   yula/                     Başlatıcı
+paketler/                   Elle yazılmış Arch paketleri: yurt-oturum (oturum, cosmic ayarları), yurt-marka
+betikler/                   ortam-kur (temiz Arch ortamı), paketleri-derle (paketler ve yerel depo)
+depo/                       Yerel pacman deposu (derlenir, git'te yok): x86_64/yurt.db, namcap.txt
 planlar/                    Uygulama planları
 Tasarım/
   sistem/                   İlk ISO tasarım belgesi (+ ekler), compositor seçenekleri ve
@@ -108,3 +111,27 @@ env -u WAYLAND_DISPLAY -u DISPLAY YURT_ORNEK_PENCERELER=1 KOMPOZ_HEADLESS=1 \
 
 6. Bilinen eksikler: bulanıklık yapan bir kompozitörde Tamga ve Yula'nın köşeleri, KompozR'daki
 layer-window köşe işi gelene kadar kare bulanık görünür. Tepsi ve çalışma alanları sonra gelecek.
+
+## Paketleri derlemek
+
+Yurt'un sekiz paketi (`yurt-oturum`, `yurt-marka`, Tamga, Yula, Raf, Tını, Sergi, Konrul) temiz bir Arch ortamında
+(`devtools`) derlenir ve `depo/x86_64/` altındaki yerel pacman deposuna girer. İki komut da `sudo` ister:
+
+1. Temiz ortam, bir kez (sonra çalıştırılırsa ortamı günceller): `~/yurt-derleme/chroot`
+
+```bash
+sudo betikler/ortam-kur
+```
+
+2. Paketler: adsız hepsi sırayla, adla yalnızca onlar (örnek: `sudo betikler/paketleri-derle konrul`)
+
+```bash
+sudo betikler/paketleri-derle
+```
+
+Kaynaklar commit edilmiş hâllerinden alınır: Yurt'unkiler `marka-ve-acilis`, uygulamalar `yurt-cerceve` dalından
+(`~/yurt-derleme/kaynak/`). Uygulamalar KompozR'ın paketleyicisiyle (`cargo xtask package linux --aur`) paketlenir.
+Paketleyicinin yazmadığı birkaç şeyi betik ekler: Tamga'ya `NoDisplay`, simgeler için `hicolor-icon-theme`,
+Konrul'a `libpipewire`, Sergi'ye isteğe bağlı `mpv`. `namcap`'in hatası derlemeyi durdurur; uyarıları
+`depo/namcap.txt`'ye yazılır. Günlükler: `~/yurt-derleme/gunluk/<paket>.log`.
+
