@@ -2,6 +2,8 @@
 # Yurt'un paketlerini temiz Arch ortamında derler ve yerel depoya ekler. sudo ile çalıştırılır:
 #   sudo betikler/paketleri-derle            (hepsi)
 #   sudo betikler/paketleri-derle tamga yula (yalnızca adı verilenler)
+# Yurt'un paketleri bu klonun o an bulunduğu daldan (başka bir dal: sudo YURT_DAL=<dal> ...), uygulamalar
+# UYGULAMA_DAL'dan (yurt-cerceve) alınır; ikisi de commit edilmiş hâliyle.
 # Önce: sudo betikler/ortam-kur
 set -euo pipefail
 
@@ -30,6 +32,13 @@ fi
 
 kullanici_olarak() { runuser -u "$kullanici" -- "$@"; }
 
+YURT_DAL=${YURT_DAL:-$(kullanici_olarak git -C "$YURT" branch --show-current)}
+UYGULAMA_DAL=${UYGULAMA_DAL:-yurt-cerceve}
+if [[ -z $YURT_DAL ]]; then
+	echo "Yurt'un klonu bir dalda değil: sudo YURT_DAL=<dal> $0 $*" >&2
+	exit 1
+fi
+
 # Bir depoyu dalından $DERLEME/kaynak/<ad>'a klonlar ya da günceller; commit edilmemiş değişiklik girmez.
 klonla() {
 	local ad=$1 kaynak=$2 dal=$3 hedef=$DERLEME/kaynak/$1
@@ -47,12 +56,18 @@ klonla() {
 depoya_ekle() {
 	local paket denetim
 	for paket in "$@"; do
-		denetim=$(namcap "$paket" || true)
+		# (namcap'i makechrootpkg -n temiz ortamın kopyasında, paketin bağımlılıkları kurulu iken çalıştırdı;
+		# günlüğü yoksa denetim olmamıştır)
+		if [[ ! -f $paket-namcap.log ]]; then
+			echo "namcap çalışmadı: $(basename "$paket")" >&2
+			return 1
+		fi
+		denetim=$(<"$paket-namcap.log")
 		# (paketin önceki denetim satırları gider: dosyada her paketin yalnız son denetimi kalır)
 		if [[ -f $YURT/depo/namcap.txt ]]; then
 			kullanici_olarak sed -i "/^$(basename "$paket" | sed 's/[.[\*^$/]/\\&/g'): /d" "$YURT/depo/namcap.txt"
 		fi
-		printf '%s\n' "$denetim" | sed "s|^|$(basename "$paket"): |" >>"$YURT/depo/namcap.txt"
+		printf '%s\n' "$denetim" | sed "s|^|$(basename "$paket"): |" | kullanici_olarak tee -a "$YURT/depo/namcap.txt" >/dev/null
 		if grep -q ' E: ' <<<"$denetim"; then
 			printf '%s\n' "$denetim" >&2
 			echo "namcap hatası: $(basename "$paket")" >&2
@@ -70,7 +85,7 @@ depodaki() { ls -t "$DEPO"/"$1"-[0-9]*.pkg.tar.zst 2>/dev/null | head -1; }
 elle_paketle() {
 	local ad=$1 dizin kur=() bagli
 	shift
-	klonla yurt "$YURT" marka-ve-acilis
+	klonla yurt "$YURT" "$YURT_DAL"
 	dizin=$DERLEME/kaynak/yurt/paketler/$ad
 	if [[ $ad == yurt-marka ]]; then
 		kullanici_olarak git -C "$DERLEME/kaynak/yurt" archive --format=tar.gz -o "$dizin/marka.tar.gz" HEAD \
@@ -79,7 +94,8 @@ elle_paketle() {
 	for bagli in "$@"; do
 		kur+=(-I "$(depodaki "$bagli")")
 	done
-	(cd "$dizin" && makechrootpkg -c -r "$CHROOT" "${kur[@]}")
+	rm -f "$dizin"/*-namcap.log
+	(cd "$dizin" && LOGDEST=$PWD makechrootpkg -c -n -r "$CHROOT" "${kur[@]}")
 	depoya_ekle "$dizin"/"$ad"-*.pkg.tar.zst
 }
 
@@ -107,7 +123,7 @@ uygulama_paketle() {
 		CARGO_BUILD_JOBS="${YURT_DERLEME_ISI:-6}" \
 		bash -euo pipefail -c "cd '$DERLEME/kompozr' && cargo xtask tool install && cargo xtask package linux \
 			--manifest-path '$DERLEME/kaynak/$ad/$manifest' --no-appimage --no-flatpak --no-deb --no-rpm --aur \
-			--out '$cikti'" 2>&1 | tee "$gunluk"; do
+			--out '$cikti'" 2>&1 | kullanici_olarak tee "$gunluk"; do
 		if (( deneme >= 3 )) || ! grep -q "SIGTERM: termination signal" "$gunluk"; then
 			return 1
 		fi
@@ -134,7 +150,7 @@ uygulama_paketle() {
 			'	echo NoDisplay=true >>"$pkgdir/usr/share/applications/org.yurt.Tamga.desktop"' '}' |
 			kullanici_olarak tee -a "$aur/PKGBUILD" >/dev/null
 	fi
-	(cd "$aur" && makechrootpkg -c -r "$CHROOT")
+	(cd "$aur" && LOGDEST=$PWD makechrootpkg -c -n -r "$CHROOT")
 	depoya_ekle "$aur"/*.pkg.tar.zst
 }
 
@@ -142,14 +158,14 @@ derle() {
 	case $1 in
 	yurt-marka) elle_paketle yurt-marka ;;
 	yurt-oturum) elle_paketle yurt-oturum tamga-bin yula-bin ;;
-	tamga) uygulama_paketle tamga "$YURT" marka-ve-acilis kabuk/tamga/Cargo.toml ;;
-	yula) uygulama_paketle yula "$YURT" marka-ve-acilis kabuk/yula/Cargo.toml ;;
-	raf) uygulama_paketle raf /mnt/Data/Projects/FileManager yurt-cerceve app/Cargo.toml ;;
-	tini) uygulama_paketle tini /mnt/Data/Projects/Player yurt-cerceve app/Cargo.toml ;;
+	tamga) uygulama_paketle tamga "$YURT" "$YURT_DAL" kabuk/tamga/Cargo.toml ;;
+	yula) uygulama_paketle yula "$YURT" "$YURT_DAL" kabuk/yula/Cargo.toml ;;
+	raf) uygulama_paketle raf /mnt/Data/Projects/FileManager "$UYGULAMA_DAL" app/Cargo.toml ;;
+	tini) uygulama_paketle tini /mnt/Data/Projects/Player "$UYGULAMA_DAL" app/Cargo.toml ;;
 	# (Sergi videoları sistemdeki libmpv ile oynatıyor, paketle gelmiyor)
-	sergi) uygulama_paketle sergi /mnt/Data/Projects/Gallery yurt-cerceve app/Cargo.toml 'mpv: videoları oynatmak' ;;
+	sergi) uygulama_paketle sergi /mnt/Data/Projects/Gallery "$UYGULAMA_DAL" app/Cargo.toml 'mpv: videoları oynatmak' ;;
 	# (Konrul ekran paylaşımında PipeWire'a bağlanıyor; paketleyici bunu bağımlılık saymıyor)
-	konrul) uygulama_paketle konrul /mnt/Data/Projects/AirLink yurt-cerceve app-rs/Cargo.toml libpipewire ;;
+	konrul) uygulama_paketle konrul /mnt/Data/Projects/AirLink "$UYGULAMA_DAL" app-rs/Cargo.toml libpipewire ;;
 	*)
 		echo "Paket yok: $1" >&2
 		return 1
@@ -158,10 +174,13 @@ derle() {
 }
 
 kullanici_olarak install -d "$DEPO" "$DERLEME/gunluk"
+# (önceki sürümün root'a bıraktığı günlükler)
+chown -R "$kullanici:" "$DERLEME/gunluk"
+[[ ! -e $YURT/depo/namcap.txt ]] || chown "$kullanici:" "$YURT/depo/namcap.txt"
 istenen=("$@")
 [[ ${#istenen[@]} -gt 0 ]] || istenen=("${SIRA[@]}")
 for ad in "${istenen[@]}"; do
 	echo "== $ad"
-	derle "$ad" 2>&1 | tee "$DERLEME/gunluk/$ad.log"
+	derle "$ad" 2>&1 | kullanici_olarak tee "$DERLEME/gunluk/$ad.log"
 	echo "== $ad: tamam"
 done
