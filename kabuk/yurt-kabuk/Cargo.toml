@@ -10,3 +10,4 @@ wayland-client = { workspace = true }
 wayland-backend = { workspace = true }
 wayland-protocols = { workspace = true }
 wayland-scanner = { workspace = true }
+toml = { workspace = true }
