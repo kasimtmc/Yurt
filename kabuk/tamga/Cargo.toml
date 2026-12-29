@@ -12,4 +12,4 @@ path = "src/main.rs"
 [dependencies]
 yurt-kabuk = { path = "../yurt-kabuk" }
 jiff = { workspace = true }
-kompoz = { path = "/mnt/Data/Projects/KompozR/.claude/worktrees/s20-layer-corners/crates/core/kompoz", features = ["resources"] }
+kompoz = { git = "https://github.com/kasimtmc/KompozR", rev = "cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8", features = ["resources"] }

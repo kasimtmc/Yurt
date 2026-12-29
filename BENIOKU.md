@@ -48,9 +48,9 @@ Tasarım/
 cargo build --release -p tamga -p yula
 ```
 
-KompozR'ın katman penceresi ve köşe düzeltmesi olan bir çalışma ağacı gerekir (`layer-window` dalı, `6e864650`).
-Yol `kabuk/tamga/Cargo.toml` ve `kabuk/yula/Cargo.toml` içinde yazılı:
-`/mnt/Data/Projects/KompozR/.claude/worktrees/s20-layer-corners`. Bu geçici; KompozR'daki iş birleşince kalkacak.
+KompozR, `kabuk/tamga/Cargo.toml` ve `kabuk/yula/Cargo.toml` içinde GitHub'dan bir revizyonla alınır:
+`window-frame` dalı, `cf7a2cda` (v0.6.0'ın üstünde; katman penceresi, köşe düzeltmesi ve Yurt pencere çerçevesi bir
+arada). Bu geçici; KompozR bu işi etiketleyince o etikete geçilecek.
 
 2. İç içe cosmic-comp'ta deneme. Çalışan bir Wayland oturumunda terminalden başlat; pencere olarak
 açılır ve kendi soketini oluşturur (örneğin `wayland-2`):
