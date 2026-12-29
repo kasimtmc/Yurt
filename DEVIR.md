@@ -1,6 +1,6 @@
 # Yurt: devir belgesi
 
-Son güncelleme: 20 Aralık 2026
+Son güncelleme: 29 Aralık 2026
 
 Bu belge, projeyi devralacak kişinin (ya da yeni bir Claude oturumunun) nerede kalındığını,
 hangi kararların neden verildiğini ve sırada ne olduğunu tek yerden görmesi için yazıldı.
@@ -10,8 +10,11 @@ edilmez, gösterilir.
 ## 1. Proje ne, durum ne
 
 Yurt, Rust ile sıfırdan yazılacak bir Linux dağıtımı. Masaüstü, kullanıcının ayrı projesi
-**kompozr** üzerine kurulacak. **Dağıtımın kodu henüz yazılmadı**: kompozr tamamlanınca başlanacak.
-O zamana kadar bu klasörde yalnızca kimlik (marka) ve planlama çalışmaları var.
+**kompozr** (KompozR: Rust ile Compose tarzı arayüz çatısı, `/mnt/Data/Projects/KompozR`) üzerine
+kurulur. Kod çalışmaları 28 Aralık 2026'da başladı: `kabuk/` klasöründe ilk kabuk programları (Tamga
+paneli ve Yula başlatıcısı) var. Yurt için yazılmış dört uygulama ayrı depolarda: Konrul
+(`/mnt/Data/Projects/AirLink`), Sergi (`Projects/Gallery`), Tını (`Projects/Player`), Raf
+(`Projects/FileManager`).
 
 | Alan | Durum |
 |---|---|
@@ -21,8 +24,9 @@ O zamana kadar bu klasörde yalnızca kimlik (marka) ve planlama çalışmaları
 | Duvar kağıtları | Birkaç aday var (`Tasarım/duvar-kagitlari/`) |
 | Masaüstü bileşen adları | Tabloda (`Tasarım/sistem/Yurt bileşenleri.xlsx`) |
 | Compositor | cosmic-comp seçildi (serbest pencereli; sonra Smithay ile kendi compositor'ımız). Deneme bulguları tasarım belgesinin §11'inde |
-| Plan 1 (cosmic denemesi + KompozR katman penceresi) | Bitti: KompozR'a `Window(…, layer)` API'si eklendi, `layer-window` dalı `31fc0796`, KompozR liderinin birleştirmesini bekliyor |
-| Dağıtım kodu | Başlamadı; sıradaki plan 2: Tamga ve Yula ilk sürüm |
+| Plan 1 (cosmic denemesi + KompozR katman penceresi) | Bitti: KompozR'a `Window(…, layer)` API'si eklendi, `layer-window` dalı `a727cc5f`, KompozR liderinin birleştirmesini bekliyor |
+| Plan 2 (Tamga, Yula, `yurt-kabuk`) | Bitti, `marka-ve-acilis`'e birleşti (`15fed7f`). İç içe cosmic-comp'ta tasarım belgesindeki 8 ölçütün hepsi geçti (sonuçlar: `Tasarım/sistem/2026-12-29-tamga-ve-yula-tasarimi.md` §10) |
+| KompozR katman köşeleri | Katman pencereleri köşe yarıçapını ve gölgeyi almıyordu (köşelerde kare bulanıklık). Düzeltme KompozR'ın `s20-layer-corners` dalında (`0314d2f9`, `3b8fa79a`), cosmic-comp'ta köşeler doğrulandı; KompozR liderinin gözden geçirmesini bekliyor |
 | Git | Depo var (`origin`: github.com/kasimtmc/Yurt). `main` yalnızca ilk commit'te (README.md); tüm çalışmalar `marka-ve-acilis` dalında commit edildi, henüz push edilmedi ve `main`'e birleştirilmedi |
 
 ## 2. Klasör haritası
@@ -31,6 +35,14 @@ O zamana kadar bu klasörde yalnızca kimlik (marka) ve planlama çalışmaları
 BENIOKU.md                  Projeye genel bakış, renk tablosu
 DEVIR.md                    Bu belge
 README.md                   GitHub için tek satırlık başlık
+Cargo.toml                  Rust çalışma alanı (kabuk/*)
+kabuk/                      Kabuk programları -> BENIOKU.md "Tamga ve Yula" (derleme, deneme, ayar)
+  yurt-kabuk/               Ortak kitaplık: pencere listesi (kendi Wayland bağlantısı; COSMIC'e özgü
+                            kod yalnızca src/pencereler/cosmic.rs'te), .desktop okuma, Türkçe sıralama
+                            ve arama, başlatma, tasarım değerleri, Tamga–Yula durum kanalı, Yula ayarı;
+                            protokoller/ COSMIC protokol XML'leri (KAYNAK.md)
+  tamga/                    Üst panel
+  yula/                     Başlatıcı
 planlar/                    Uygulama planları (ajanların görev görev izlediği belgeler)
 Tasarım/                    Bütün tasarım işleri ve tasarım belgeleri
   sistem/                   Dağıtımın tasarımı: ilk ISO tasarım belgesi (+ ekler/ ekran görüntüleri),
@@ -67,8 +79,26 @@ Tasarım/                    Bütün tasarım işleri ve tasarım belgeleri
 - Marka animasyonu **sahnesizdir**: siyah zemin, ekranın ortasında yay, ok ve yazılar.
   Mürekkep sahneli sürüm (`alternatif/acilis-murekkep/`) beğenildi ama markaya sahnesiz sürüm girdi.
 
+**Masaüstü (Plan 2)**
+- Pencereler serbest (tiling yok). Temel Arch; ilk compositor cosmic-comp.
+- Tamga **yüzen şerit**: ekranın üstünde, kenarlardan 8 dp içeride, 36 dp yükseklik, 12 dp köşe.
+  Solda Yurt simgesi (Yula açıkken mavi), ortada pencere düğmeleri (tıklama öne getirir, etkinse
+  küçültür), sağda saat ("Sal 29 Ara · 14:32"). Tepsi sonraya bırakıldı.
+- Yula'nın **üç görünümü** var, üçü de seçilebilir: `kutu` (varsayılan), `tam-ekran`, `menu`;
+  `~/.config/yurt/yula.toml` içinde `gorunum`. Yula tek süreç olarak arkada bekler, `yula` komutu
+  aç/kapa yapar (Super'e bağlanacak).
+- Tamga ve Yula kendi Wayland bağlantılarıyla pencereleri okur (yaklaşım A); COSMIC'e özgü kod tek
+  dosyada, başka compositor'a geçişte yalnızca o değişir.
+- Aramada I, ı, İ ve i aynı harf sayılır (İngilizce adlar ve "tini" → Tını için); sıralama ve
+  gösterim Türkçe kurallarla.
+
 **Çalışma biçimi**
 - Kullanıcı Türkçe yazar; belgeler Türkçe.
+- Commit'lerin yazarı Kasım'dır. `Co-Authored-By: Claude` satırı yalnızca sistemle ilgili
+  işlerde geçebilir; görsel tasarım ve biçim işlerinde, Yurt uygulamalarında (Konrul, Tını, Raf,
+  Sergi...) ve görsel sistem bileşenlerinde (Tamga, Yula, ayarlar...) geçmez. KompozR'da KompozR'ın
+  kendi kuralları geçerli (Claude adı ve Co-Authored-By yok).
+- İndirme ve kurulum kullanıcının onayıyla yapılır.
 - Silinecek dosyalar **çöp kutusuna** taşınır (`gio trash`), kalıcı silme yapılmaz.
 - Kullanıcı istemeden commit / push yapılmaz.
 
@@ -144,8 +174,9 @@ okun hızı (`V0`, `ACC`; yazının belirme zamanı bundan hesaplanır), yerleş
 
 ## 5. Açık işler ve sıradaki adımlar
 
-1. **Panel simgesinin asıl konumu.** kompozr/panel tasarımı netleşince `TRAY` ya da
-   `yurtHazir({x, y, boyut})` ile verilecek. 22 dışındaki boylarda şimdilik 22'lik piksel çizim
+1. **Panel simgesinin asıl konumu.** Tamga'daki Yurt simgesi artık sol üstte: kutusu (16, 15) dp,
+   22 dp (`yurt-kabuk/src/gorunum.rs`, `yurt_simgesi_yeri()`). Animasyonun `TRAY` değeri (şimdilik
+   sağ üst) buna göre güncellenmeli; ekran ölçeğiyle piksele çevrilmeli. 22 dışındaki boylarda şimdilik 22'lik piksel çizim
    ölçekleniyor; 16 ve 24 piksellik özel çizimler (`ikon/svg/yurt-ikon-panel-acik-16/24.svg`)
    bağlanmadı.
 2. **Animasyonun gerçek açılışta nasıl oynatılacağı belli değil.** Şu an tarayıcıda çalışan
@@ -164,11 +195,25 @@ okun hızı (`V0`, `ACC`; yazının belirme zamanı bundan hesaplanır), yerleş
 
 7. **cosmic-comp yaması:** KompozR uygulamaları çerçevesiz açılınca cosmic başlık çizmiyor ama turkuaz odak
    çizgisini yine çiziyor (bkz. `Tasarım/sistem/ekler/cosmic-ic-ice-katman-paneli.png`). Kapatan bir ayar
-   bulunamadı; plan 4'teki yamalı cosmic-comp paketine girecek. Bulanıklık (ext-background-effect) iç içe
-   oturumda görünmedi; gerçek bir TTY oturumunda yeniden denenmeli.
-8. **Sıradaki planlar:** plan 2 Tamga ve Yula ilk sürüm (`yurt-kabuk` ile), plan 3 dört uygulamaya Yurt'ta kendi
-   çerçeveleri, plan 4 PKGBUILD'ler ve yerel depo, plan 5 archiso profili, plan 6 Plymouth teması
-   (`planlar/2026-12-28-plan-1-…md` sonundaki liste).
+   bulunamadı; plan 4'teki yamalı cosmic-comp paketine girecek. Plan 2 denemesinde bulanıklık iç içe
+   oturumda görüldü (Tamga ve Yula'nın camı); gerçek TTY oturumunda da denenmeli.
+8. **KompozR yolu:** Yurt, KompozR'a geçici bir yol bağımlılığıyla bağlı
+   (`/mnt/Data/Projects/KompozR/.claude/worktrees/s20-layer-window`, `kabuk/tamga` ve `kabuk/yula`
+   Cargo.toml). Köşe düzeltmesi (`s20-layer-corners`) birleşince ve layer-window KompozR'ın ana dalına
+   girince bu yol güncellenmeli (sonunda sürümlü bağımlılığa geçilmeli).
+9. **TTY denemesi:** Tamga ve Yula yalnızca iç içe cosmic-comp'ta denendi. Gerçek oturumda Super
+   kısayolu (cosmic ayarlarında `yula` komutuna elle bağlanır; plan 5 oturum paketiyle getirecek),
+   bulanıklık ve gölge denenmeli.
+10. **Plan 2'den kalanlar (küçük):** `.desktop` alt klasörlerindeki değişikliklerin izlenmesi,
+    `TryExec` (kurulu olmayan uygulamaların gizlenmesi), Tamga ile Yula'daki ortak arayüz kodunun bir
+    yere toplanması, `.desktop` kaçışlarından `\s` ve `\;`. Kutu ve menü görünümünde yükseklik bütün
+    listeye göre (yazarken kutu zıplamasın diye); az sonuçta altta boş cam kalıyor, kullanıcıya
+    sorulacak.
+11. **Lisans kararı:** `Cargo.toml`'daki `license = "MIT OR Apache-2.0"` bir ajanın varsayımı;
+    yayınlamadan önce kullanıcı seçmeli.
+12. **Sıradaki planlar:** plan 3 dört uygulamaya Yurt'ta kendi çerçeveleri, plan 4 PKGBUILD'ler ve
+    yerel depo, plan 5 archiso profili, plan 6 Plymouth teması (`planlar/2026-12-28-plan-1-…md`
+    sonundaki liste).
 
 ## 6. Diğer notlar
 
