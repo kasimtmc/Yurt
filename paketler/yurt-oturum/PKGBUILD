@@ -1,0 +1,24 @@
+# Maintainer: Kasim Atmaca <kasim.atmaca@proton.me>
+# Yurt oturumu: oturum betiği, Wayland oturum dosyası ve cosmic-comp'un Yurt ayarları
+pkgname=yurt-oturum
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Yurt masaüstü oturumu (cosmic-comp, Tamga, Yula)"
+arch=(any)
+url="https://github.com/kasimtmc/Yurt"
+license=(custom)
+depends=(cosmic-comp tamga-bin yula-bin)
+source=(yurt-oturum oturum-ici yurt.desktop comp-active_hint comp-autotile kisayol-system_actions)
+sha256sums=(SKIP SKIP SKIP SKIP SKIP SKIP)
+
+package() {
+	install -Dm755 yurt-oturum "$pkgdir/usr/bin/yurt-oturum"
+	install -Dm755 oturum-ici "$pkgdir/usr/lib/yurt/oturum-ici"
+	install -Dm644 yurt.desktop "$pkgdir/usr/share/wayland-sessions/yurt.desktop"
+	# (cosmic-config'in sistem varsayılanları: kullanıcının ~/.config/cosmic'i boşken de geçerli)
+	local comp="$pkgdir/usr/share/cosmic/com.system76.CosmicComp/v1"
+	local kisayol="$pkgdir/usr/share/cosmic/com.system76.CosmicSettings.Shortcuts/v1"
+	install -Dm644 comp-active_hint "$comp/active_hint"
+	install -Dm644 comp-autotile "$comp/autotile"
+	install -Dm644 kisayol-system_actions "$kisayol/system_actions"
+}

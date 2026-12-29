@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Yurt
+Comment=Yurt masaüstü
+Exec=yurt-oturum
+Type=Application
+DesktopNames=Yurt

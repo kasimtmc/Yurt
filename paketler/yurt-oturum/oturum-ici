@@ -1,0 +1,6 @@
+#!/bin/sh
+# cosmic-comp'un çocuğu: bu betik bitince oturum biter. Tamga kapanırsa (çökme) bir saniye sonra yeniden başlar.
+while :; do
+	tamga
+	sleep 1
+done

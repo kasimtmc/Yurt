@@ -1,0 +1,7 @@
+#!/bin/sh
+# Yurt oturumu: cosmic-comp'u başlatır; cosmic-comp hazır olunca oturumun içini (Tamga) çalıştırır.
+# Yula, Super tuşuyla ilk açılışta başlar (cosmic kısayolu: /usr/share/cosmic/com.system76.CosmicSettings.Shortcuts).
+export XDG_CURRENT_DESKTOP=Yurt
+export XDG_SESSION_DESKTOP=yurt
+export XDG_SESSION_TYPE=wayland
+exec cosmic-comp "${YURT_OTURUM_ICI:-/usr/lib/yurt/oturum-ici}"
