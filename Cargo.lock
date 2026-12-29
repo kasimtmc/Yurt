@@ -566,7 +566,7 @@ dependencies = [
 [[package]]
 name = "kompoz"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 dependencies = [
  "kompoz-animation",
  "kompoz-animation-graphics",
@@ -589,7 +589,7 @@ dependencies = [
 [[package]]
 name = "kompoz-animation"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 dependencies = [
  "kompoz-coroutines",
  "kompoz-graphics",
@@ -601,7 +601,7 @@ dependencies = [
 [[package]]
 name = "kompoz-animation-graphics"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 dependencies = [
  "kompoz-animation",
  "kompoz-graphics",
@@ -613,12 +613,12 @@ dependencies = [
 [[package]]
 name = "kompoz-api-index"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 
 [[package]]
 name = "kompoz-coroutines"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 dependencies = [
  "kompoz-runtime",
  "parking_lot",
@@ -627,12 +627,12 @@ dependencies = [
 [[package]]
 name = "kompoz-cpus"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 
 [[package]]
 name = "kompoz-foundation"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 dependencies = [
  "kompoz-animation",
  "kompoz-coroutines",
@@ -645,7 +645,7 @@ dependencies = [
 [[package]]
 name = "kompoz-gpu"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 dependencies = [
  "ash",
  "block2",
@@ -670,7 +670,7 @@ dependencies = [
 [[package]]
 name = "kompoz-graphics"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 dependencies = [
  "kompoz-cpus",
  "kompoz-runtime",
@@ -680,7 +680,7 @@ dependencies = [
 [[package]]
 name = "kompoz-kotlin"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 dependencies = [
  "kompoz-api-index",
  "proc-macro2",
@@ -692,7 +692,7 @@ dependencies = [
 [[package]]
 name = "kompoz-kotlin-macro"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 dependencies = [
  "kompoz-kotlin",
  "proc-macro-crate",
@@ -704,7 +704,7 @@ dependencies = [
 [[package]]
 name = "kompoz-lifecycle"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 dependencies = [
  "kompoz-coroutines",
  "kompoz-graphics",
@@ -714,7 +714,7 @@ dependencies = [
 [[package]]
 name = "kompoz-macros"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 dependencies = [
  "kompoz-api-index",
  "proc-macro-crate",
@@ -726,7 +726,7 @@ dependencies = [
 [[package]]
 name = "kompoz-navigationevent"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 dependencies = [
  "kompoz-coroutines",
  "kompoz-runtime",
@@ -735,7 +735,7 @@ dependencies = [
 [[package]]
 name = "kompoz-platform"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 dependencies = [
  "block2",
  "dispatch2",
@@ -763,7 +763,7 @@ dependencies = [
 [[package]]
 name = "kompoz-platform-sys"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 dependencies = [
  "cc",
  "dispatch2",
@@ -777,7 +777,7 @@ dependencies = [
 [[package]]
 name = "kompoz-resources"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 dependencies = [
  "kompoz-coroutines",
  "kompoz-graphics",
@@ -791,7 +791,7 @@ dependencies = [
 [[package]]
 name = "kompoz-runtime"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 dependencies = [
  "icu_calendar",
  "icu_datetime",
@@ -808,7 +808,7 @@ dependencies = [
 [[package]]
 name = "kompoz-single-instance"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 dependencies = [
  "kompoz-platform-sys",
  "kompoz-ui",
@@ -819,7 +819,7 @@ dependencies = [
 [[package]]
 name = "kompoz-text"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 dependencies = [
  "fontique",
  "harfrust",
@@ -839,7 +839,7 @@ dependencies = [
 [[package]]
 name = "kompoz-ui"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 dependencies = [
  "icu_decimal",
  "icu_locale_core",
@@ -856,7 +856,7 @@ dependencies = [
 [[package]]
 name = "kompoz-web"
 version = "0.6.0"
-source = "git+https://github.com/kasimtmc/KompozR?rev=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8#cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8"
+source = "git+https://github.com/kasimtmc/KompozR?rev=4fa1a46aa270d9962a2b45a893470d889d45ddde#4fa1a46aa270d9962a2b45a893470d889d45ddde"
 dependencies = [
  "kompoz-runtime",
 ]

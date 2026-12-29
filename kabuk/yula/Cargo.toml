@@ -21,4 +21,4 @@ categories = ["System", "Utility"]
 
 [dependencies]
 yurt-kabuk = { path = "../yurt-kabuk" }
-kompoz = { git = "https://github.com/kasimtmc/KompozR", rev = "cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8", features = ["resources", "single-instance"] }
+kompoz = { git = "https://github.com/kasimtmc/KompozR", rev = "4fa1a46aa270d9962a2b45a893470d889d45ddde", features = ["resources", "single-instance"] }
