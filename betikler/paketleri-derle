@@ -16,10 +16,10 @@ DEPO=$YURT/depo/x86_64
 
 SIRA=(yurt-marka tamga yula yurt-oturum raf tini sergi konrul)
 
-# KompozR: uygulamaların bağlı olduğu revizyon; paketleyici (cargo xtask package) bu revizyonun sabitlediği kompoz
+# KompozR: uygulamaların bağlı olduğu revizyon (window-frame dalı); paketleyici (cargo xtask package) bu revizyonun sabitlediği kompoz
 # aracını kurar
 KOMPOZR_DEPO=/mnt/Data/Projects/KompozR
-KOMPOZR_REV=cf7a2cda6a7c06d68b2d2f839972f95b9dbb33f8
+KOMPOZR_REV=4fa1a46aa270d9962a2b45a893470d889d45ddde
 
 if [[ $EUID -ne 0 ]]; then
 	echo "sudo ile çalıştır: sudo $0 $*" >&2
