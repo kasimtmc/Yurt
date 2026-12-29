@@ -94,11 +94,13 @@ uygulama_paketle() {
 		kullanici_olarak gio trash "$cikti"
 	fi
 	kullanici_olarak install -d "$cikti"
-	# Derleyici süreçleri iki kez dışarıdan SIGTERM'le kapatıldı (derleme hatası yok, kaydı yok; aynı uid'deki
-	# bir `pkill rustc` olabilir): öyle biterse cargo kaldığı yerden sürsün diye iki kez daha denenir.
+	# Derleyici süreçleri dışarıdan SIGTERM'le kapatılıyor (derleme hatası yok, günlükte iz yok): büyük derlemelerde,
+	# bellek dolu (zram'da 12 GB) iken. Aynı anda daha az derleyici (YURT_DERLEME_ISI, 6) ve öyle biterse cargo
+	# kaldığı yerden sürsün diye iki deneme daha.
 	local deneme=1 gunluk=$DERLEME/gunluk/$ad.deneme
 	until arch-nspawn "$CHROOT/root" --bind="$DERLEME" \
 		runuser -u builduser -- env HOME=/home/builduser CARGO_HOME="$DERLEME/cargo" PATH="$DERLEME/cargo/bin:/usr/bin" \
+		CARGO_BUILD_JOBS="${YURT_DERLEME_ISI:-6}" \
 		bash -euo pipefail -c "cd '$DERLEME/kompozr' && cargo xtask tool install && cargo xtask package linux \
 			--manifest-path '$DERLEME/kaynak/$ad/$manifest' --no-appimage --no-flatpak --no-deb --no-rpm --aur \
 			--out '$cikti'" 2>&1 | tee "$gunluk"; do
