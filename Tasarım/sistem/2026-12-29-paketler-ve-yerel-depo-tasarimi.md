@@ -105,3 +105,40 @@ bu depoyu `file://` ile kullanır. Paketler tek komutla yeniden üretilebilir ol
 - cosmic-comp ayarlarının kurulduğu yer (§5).
 - Betiğin dili: bash (Claude'un kararı; archiso ve devtools da bash).
 - Paket sürümleri: uygulamalarda `VERSION` dosyası, Yurt paketlerinde çalışma alanının sürümü (`0.1.0`), `pkgrel` 1.
+
+## 9. Sonuç (29 Aralık 2026)
+
+Sekiz paket temiz Arch ortamında derlendi, `namcap`'ten hatasız geçti ve `depo/x86_64/yurt.db`'ye girdi. Betik iki kez
+üst üste baştan çalıştı; ikincisinden sonra depoda her paketten tek dosya var. Depo bu makinede geçici bir pacman
+ayarıyla okunuyor (`pacman -Sl yurt` sekizini listeliyor).
+
+| Paket | Kaynak | Boyut |
+|---|---|---|
+| `yurt-marka` 0.1.0 | Yurt `marka-ve-acilis` | 16 MB |
+| `yurt-oturum` 0.1.0 | Yurt `marka-ve-acilis` | 8 KB |
+| `tamga-bin` 0.1.0 | Yurt `marka-ve-acilis` | 6,6 MB |
+| `yula-bin` 0.1.0 | Yurt `marka-ve-acilis` | 7,0 MB |
+| `raf-bin` 0.2.0 | FileManager `yurt-cerceve` 843ec66 | 13 MB |
+| `tini-bin` 0.3.1 | Player `yurt-cerceve` cecad5b | 12 MB |
+| `sergi-bin` 0.1.1 | Gallery `yurt-cerceve` 9309cf9 | 24 MB |
+| `konrul-bin` 0.6.2 | AirLink `yurt-cerceve` af9ef5d | 20 MB |
+
+Yolda çıkanlar:
+
+- **Paketleyicinin yazmadıkları.** Betik ekliyor: Tamga'nın masaüstü girdisine `NoDisplay=true`; bütün uygulamalara
+  `hicolor-icon-theme` (simgeler orada; `namcap` hata sayıyor); Konrul'a `libpipewire` (programın bağlı olduğu
+  kütüphane); Sergi'ye isteğe bağlı `mpv` (videoları sistemdeki libmpv ile oynatıyor). KompozR liderine bildirilecek.
+- **Tını mpv'ye bağlı değil.** KompozR'ın kendi çözücüleri ve GStreamer'la oynatıyor. mpv'yi Sergi kullanıyor; ISO
+  kurmazsa Sergi video oynatamaz: Plan 5'in paket listesine.
+- **Bildirimler.** Tamga ve Yula'ya paketleyici bilgileri (kimlik `org.yurt.*`, uygulamaların `App::id`'si), Yurt'un
+  `Cargo.toml`'una depo adresi (paketleyicinin AppStream denetimi istiyor), Konrul'a simge (kendi Linux sürümünün
+  `airlink.png`'si).
+- **Ortamın kullanıcısı `builduser`.** `makechrootpkg` kopyada bu adı Kasım'ın uid'iyle açıyor; aynı uid'de başka bir
+  ad olunca kopyadaki `sudo` parola istiyordu.
+- **Dışarıdan kapatılan derleyiciler.** Büyük derlemelerde `rustc` süreçleri `SIGTERM` ile kapatıldı (derleme hatası
+  yok, günlükte iz yok, `cargo` ayakta kalıyor). Ad taraması değil (`rustc` adlı boş bir süreç bir saat yaşadı); bellek
+  baskısı en olası sebep (zram'da 12 GB takas, aynı anda başka KompozR derlemeleri). Betik aynı anda 6 derleyici
+  çalıştırıyor (`YURT_DERLEME_ISI`) ve böyle biten bir paketlemeyi iki kez daha deniyor; son turda üç paket birer
+  yeniden denemeyle geçti. Sebep bulunmadı.
+- **Depo adresinde boşluk.** `file:///mnt/Data/Project Yurt/...`: okuma çalışıyor; ISO depoyu kendi içine kopyalayacak
+  (Plan 5).
