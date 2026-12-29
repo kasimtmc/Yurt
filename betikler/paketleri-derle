@@ -1,0 +1,40 @@
+#!/bin/bash
+# Yurt'un paketlerini temiz Arch ortamında derler ve yerel depoya ekler. sudo ile çalıştırılır:
+#   sudo betikler/paketleri-derle            (hepsi)
+#   sudo betikler/paketleri-derle tamga yula (yalnızca adı verilenler)
+# Önce: sudo betikler/ortam-kur
+set -euo pipefail
+
+YURT=$(cd "$(dirname "$0")/.." && pwd)
+kullanici=${SUDO_USER:?sudo ile çalıştır}
+ev=$(getent passwd "$kullanici" | cut -d: -f6)
+DERLEME=$ev/yurt-derleme
+CHROOT=$DERLEME/chroot
+DEPO=$YURT/depo/x86_64
+
+SIRA=(yurt-marka tamga yula yurt-oturum raf tini sergi konrul)
+
+if [[ $EUID -ne 0 ]]; then
+	echo "sudo ile çalıştır: sudo $0 $*" >&2
+	exit 1
+fi
+if [[ ! -d $CHROOT/root ]]; then
+	echo "Ortam yok: önce sudo $YURT/betikler/ortam-kur" >&2
+	exit 1
+fi
+
+kullanici_olarak() { runuser -u "$kullanici" -- "$@"; }
+
+derle() {
+	local ad=$1
+	echo "Paket yok: $ad" >&2
+	return 1
+}
+
+kullanici_olarak install -d "$DEPO" "$DERLEME/gunluk"
+istenen=("$@")
+[[ ${#istenen[@]} -gt 0 ]] || istenen=("${SIRA[@]}")
+for ad in "${istenen[@]}"; do
+	echo "== $ad"
+	derle "$ad" 2>&1 | tee "$DERLEME/gunluk/$ad.log"
+done

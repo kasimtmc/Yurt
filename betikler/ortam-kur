@@ -1,0 +1,43 @@
+#!/bin/bash
+# Yurt paketlerinin temiz Arch ortamını kurar ya da günceller. sudo ile çalıştırılır:
+#   sudo betikler/ortam-kur
+# Ortam: ~/yurt-derleme/chroot/root (Arch'ın core ve extra depoları, devtools'un genel x86-64 makepkg ayarı).
+set -euo pipefail
+
+if [[ $EUID -ne 0 ]]; then
+	echo "sudo ile çalıştır: sudo $0" >&2
+	exit 1
+fi
+if ! command -v mkarchroot >/dev/null; then
+	echo "devtools kurulu değil: sudo pacman -S devtools" >&2
+	exit 1
+fi
+
+kullanici=${SUDO_USER:?sudo ile çalıştır}
+ev=$(getent passwd "$kullanici" | cut -d: -f6)
+uid=$(id -u "$kullanici")
+DERLEME=$ev/yurt-derleme
+CHROOT=$DERLEME/chroot
+PACMAN_CONF=/usr/share/devtools/pacman.conf.d/extra.conf
+MAKEPKG_CONF=/usr/share/devtools/makepkg.conf.d/x86_64.conf
+
+# Ortamda kurulu duran paketler: derleme araçları ve uygulamaların derlenirken istediği sistem kitaplıkları
+PAKETLER=(base-devel git rust namcap clang pkgconf fontconfig freetype2 libxkbcommon wayland libx11 libxcursor
+	libxrandr libxi vulkan-icd-loader vulkan-headers mpv dbus alsa-lib libpulse gstreamer gst-plugins-base
+	openssl systemd-libs)
+
+install -d -o "$kullanici" -g "$kullanici" "$DERLEME" "$DERLEME"/{kaynak,cikti,gunluk,cargo}
+install -d "$CHROOT"
+
+if [[ ! -d $CHROOT/root ]]; then
+	mkarchroot -C "$PACMAN_CONF" -M "$MAKEPKG_CONF" "$CHROOT/root" "${PAKETLER[@]}"
+else
+	arch-nspawn -C "$PACMAN_CONF" -M "$MAKEPKG_CONF" "$CHROOT/root" pacman -Syu --noconfirm --needed "${PAKETLER[@]}"
+fi
+
+# Paketleyicinin root olmadan çalıştığı kullanıcı: derleme klasörüne yazabilsin diye aynı uid
+if ! arch-nspawn "$CHROOT/root" id yurt >/dev/null 2>&1; then
+	arch-nspawn "$CHROOT/root" useradd -m -u "$uid" yurt
+fi
+
+echo "Ortam hazır: $CHROOT/root"
