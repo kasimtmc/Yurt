@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Ayarlar
+GenericName[tr]=Sistem Ayarları
+Keywords[tr]=sistem;tercihler;
+Exec=ayarlar %U
+Icon=ayarlar
+StartupWMClass=Ayarlar
+Categories=Utility;
+
+[Desktop Action yeni]
+Name=Yeni pencere
+Exec=ayarlar --yeni

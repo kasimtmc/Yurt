@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Sergi
+GenericName[tr]=Resim Görüntüleyici
+Keywords[tr]=Resim;Görsel;
+Exec=sergi %U
+Icon=sergi
+StartupWMClass=Sergi
+Categories=Utility;
+
+[Desktop Action yeni]
+Name=Yeni pencere
+Exec=sergi --yeni

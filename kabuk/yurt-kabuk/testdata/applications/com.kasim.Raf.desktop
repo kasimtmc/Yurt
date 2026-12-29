@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Raf
+GenericName[tr]=Dosya Yöneticisi
+Keywords[tr]=Dosya;Klasör;
+Exec=raf %U
+Icon=raf
+StartupWMClass=Raf
+Categories=Utility;
+
+[Desktop Action yeni]
+Name=Yeni pencere
+Exec=raf --yeni

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Konrul
+GenericName[tr]=Uçbirim
+Keywords[tr]=Terminal;Komut;
+Exec=konrul %U
+Icon=konrul
+StartupWMClass=Konrul
+Categories=Utility;
+
+[Desktop Action yeni]
+Name=Yeni pencere
+Exec=konrul --yeni

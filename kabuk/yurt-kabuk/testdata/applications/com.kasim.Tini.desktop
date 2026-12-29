@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Tını
+GenericName[tr]=Müzik Çalar
+Keywords[tr]=Müzik;Ses;
+Exec=tini %U
+Icon=tini
+StartupWMClass=Tini
+Categories=Utility;
+
+[Desktop Action yeni]
+Name=Yeni pencere
+Exec=tini --yeni

@@ -211,25 +211,12 @@ mod testler {
         assert_eq!(uc_pencereli().tiklama_komutu(PencereKimligi(99)), None);
     }
 
-    use std::sync::Mutex;
+    use crate::test_ortam::{ayarla as ortam_ayarla, kilitle};
     use std::time::Duration;
-
-    /// Ortam değişkeni değiştiren testler bu kilidi alır (cargo testleri paralel koşar).
-    static ORTAM_KILIDI: Mutex<()> = Mutex::new(());
-
-    fn ortam_ayarla(ad: &str, deger: Option<&str>) {
-        // SAFETY: bu değişkenleri yalnızca `ORTAM_KILIDI` altındaki testler değiştirir.
-        unsafe {
-            match deger {
-                Some(d) => std::env::set_var(ad, d),
-                None => std::env::remove_var(ad),
-            }
-        }
-    }
 
     #[test]
     fn baglan_compositor_yoksa_koptu_der() {
-        let _kilit = ORTAM_KILIDI.lock().unwrap_or_else(|e| e.into_inner());
+        let _kilit = kilitle();
         ortam_ayarla("YURT_ORNEK_PENCERELER", None);
         ortam_ayarla("WAYLAND_DISPLAY", Some("yurt-olmayan-soket-0"));
         let b = baglan();
@@ -241,7 +228,7 @@ mod testler {
 
     #[test]
     fn baglan_ornek_kipinde_ornek_pencereleri_verir() {
-        let _kilit = ORTAM_KILIDI.lock().unwrap_or_else(|e| e.into_inner());
+        let _kilit = kilitle();
         ortam_ayarla("YURT_ORNEK_PENCERELER", Some("1"));
         let b = baglan();
         ortam_ayarla("YURT_ORNEK_PENCERELER", None);

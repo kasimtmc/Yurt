@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Yeni Sergi Aracı
+GenericName[tr]=Sergi Düzenleyici
+Keywords[tr]=Düzenle;
+Exec=yeni-sergi-araci %U
+Icon=yeni-sergi-araci
+StartupWMClass=YeniSergiAraci
+Categories=Utility;
+
+[Desktop Action yeni]
+Name=Yeni pencere
+Exec=yeni-sergi-araci --yeni
