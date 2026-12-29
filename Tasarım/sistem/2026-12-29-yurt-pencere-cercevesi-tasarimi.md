@@ -163,6 +163,34 @@ yoktur (Yurt uygulaması kuralı).
 Bilinen eksik: cosmic-comp etkin pencerenin çevresine turkuaz odak çerçevesini çizmeye devam eder. Bu Plan 4'ün
 yamasıyla kalkar; Plan 3'ün denemesinde başarısızlık sayılmaz.
 
+### 10.1 Sonuçlar (29.12.2026)
+
+KompozR `window-frame` dalı `cf7a2cda` (v0.6.0'ın üstünde). Uygulamaların `yurt-cerceve` dalları: Raf `843ec66`,
+Tını `cecad5b`, Sergi `9309cf9`, Konrul `0cb11ad`. Hiçbiri push edilmedi, `main`'e alınmadı.
+
+| Madde | Raf | Tını | Sergi | Konrul |
+|---|---|---|---|---|
+| 1. Şeritle açılıyor, cosmic başlığı yok | geçti | geçti | geçti | geçti |
+| 2. Sürükleme, çift tıklama | Kasım'a | Kasım'a | Kasım'a | Kasım'a |
+| 3. Küçült, büyüt, kapat | büyüt ve kapat geçti | büyüt ve kapat geçti | büyüt ve kapat geçti | kapat → tepsi Kasım'a |
+| 4. Boyutlandırma | Kasım'a | Kasım'a | Kasım'a | Kasım'a |
+| 5. Büyütülünce kare köşe | geçti | geçti | geçti | denenmedi |
+| 6. Sekmeler şeritte | geçti (ekransız: aç, kapa, dar pencere) | – | – | – |
+| 7. Açık ve koyu tema | koyu geçti | koyu geçti, açık ekransız | koyu geçti | koyu geçti, açık ekransız |
+| 8. Yurt dışında sistem çerçevesi | geçti | geçti | geçti | geçti |
+
+- Şerit dördünde de içerikten çok hafif koyu: şerit (25,24,17), içerik (29,26,20). Örnek pencerede 2. ve 4. madde
+  Kasım'ın elle denemesiyle daha önce geçmişti; uygulamalarda aynı bileşen var.
+- **Bulgu ve düzeltme:** Uygulama kendi zeminini (camın üstüne yarı saydam boya) yalnızca içeriğin altına
+  seriyorsa, KompozR'ın kendiliğinden koyduğu şerit zeminin dışında kalıp içerikten açık görünüyordu (Tını'da
+  şerit (35,37,38), içerik (29,26,20)). Kural: zemin seren uygulama `WindowTitleBar()`'ı zemini seren kutunun en
+  üstüne kendisi koyar. Dört uygulama da böyle yaptı. Bu kural KompozR'ın kılavuzuna da girmeli.
+- 8. madde iç içe cosmic-comp'ta `XDG_CURRENT_DESKTOP=KDE` ile denendi; dördü de cosmic'in kendi başlığıyla açıldı.
+  Raf ve Sergi oturumları ekransız `KOMPOZ_OWN_FRAME=0` görüntülerinde de düzenin eskisi gibi olduğunu gördü.
+- Kasım'ın elle denemesi gerekenler: şeritten sürükleme (Raf'ta sekmeler arasındaki boşluktan da), çift tıklama,
+  kenardan boyutlandırma, Konrul'da kapatınca tepside kalma, Sergi'de görüntüleyicinin tam ekranında şeridin
+  gizlenmesi, açık tema.
+
 ## 11. İnşaya bırakılanlar
 
 - Düğme simgelerinin çizimi ve tam boyları.
