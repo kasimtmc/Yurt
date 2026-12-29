@@ -1,13 +1,15 @@
 //! Uygulama arama: ad başı, ad içi, sonra genel ad ve anahtar sözcükler.
 
 use super::Uygulama;
-use super::turkce::{turkce_karsilastir, turkce_kucuk};
+use super::turkce::{arama_bicimi, turkce_karsilastir};
 
 /// Katman 0: adın başı. Katman 1: adın içinde herhangi bir yer (sözcük başları dahil).
 /// Katman 2: genel ad ya da anahtar sözcük. Katman içinde Türkçe alfabetik.
 /// Boş (ya da yalnız boşluk) sorgu hepsini alfabetik verir.
+/// Eşleştirme harf boyuna bakmaz ve I, ı, İ, i harflerini ayırmaz
+/// ("ink" Inkscape'i, "tini" ya da "TINI" Tını'yı bulur); sıralama Türkçe alfabeyle.
 pub fn ara<'a>(uygulamalar: &'a [Uygulama], sorgu: &str) -> Vec<&'a Uygulama> {
-    let sorgu = turkce_kucuk(sorgu.trim());
+    let sorgu = arama_bicimi(sorgu.trim());
     let mut bulunanlar: Vec<(u8, &Uygulama)> = Vec::new();
     for u in uygulamalar {
         if sorgu.is_empty() {
@@ -16,9 +18,9 @@ pub fn ara<'a>(uygulamalar: &'a [Uygulama], sorgu: &str) -> Vec<&'a Uygulama> {
         }
         let adlar: Vec<String> = std::iter::once(&u.ad)
             .chain(u.ad_duz.as_ref())
-            .map(|a| turkce_kucuk(a))
+            .map(|a| arama_bicimi(a))
             .collect();
-        let icerir = |g: &String| turkce_kucuk(g).contains(&sorgu);
+        let icerir = |g: &String| arama_bicimi(g).contains(&sorgu);
         let katman = if adlar.iter().any(|a| a.starts_with(&sorgu)) {
             0
         } else if adlar.iter().any(|a| a.contains(&sorgu)) {
@@ -118,5 +120,28 @@ mod testler {
         assert_eq!(bul(&l, "folder"), ["Dosyalar"]);
         assert_eq!(bul(&l, "klasör"), ["Dosyalar"]);
         assert_eq!(l[0].ad, "Dosyalar");
+    }
+
+    #[test]
+    fn i_harfleri_eslesmede_ayrilmaz() {
+        let u = crate::uygulamalar::girdi::ayristir(
+            "[Desktop Entry]\nName=Inkscape\nExec=inkscape\n".as_bytes(),
+            "inkscape",
+        )
+        .unwrap();
+        let l = [u];
+        assert_eq!(bul(&l, "ink"), ["Inkscape"]);
+        assert_eq!(bul(&l, "Ink"), ["Inkscape"]);
+        assert_eq!(bul(&l, "ınk"), ["Inkscape"]);
+        assert_eq!(bul(&l, "scape"), ["Inkscape"]);
+        // Gösterilen ad Türkçe kurallarla değişmez.
+        assert_eq!(l[0].ad, "Inkscape");
+    }
+
+    #[test]
+    fn tini_kucuk_harfle_bulunur() {
+        assert_eq!(bul(&liste(), "tini"), ["Tını"]);
+        assert_eq!(bul(&liste(), "TINI"), ["Tını"]);
+        assert_eq!(bul(&liste(), "tİnİ"), ["Tını"]);
     }
 }

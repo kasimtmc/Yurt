@@ -15,6 +15,13 @@ pub fn turkce_kucuk(s: &str) -> String {
     cikti
 }
 
+/// Yalnız eşleştirme için: Türkçe küçük harfe çevirip `ı`yı `i`ye katlar.
+/// Böylece I, ı, İ, i aramada tek harf sayılır ("ink" Inkscape'i, "tini" Tını'yı bulur).
+/// Gösterim, sıralama ve baş harf Türkçe kurallarla kalır.
+pub(crate) fn arama_bicimi(s: &str) -> String {
+    turkce_kucuk(s).replace('ı', "i")
+}
+
 const ALFABE: &str = "abcçdefgğhıijklmnoöpqrsştuüvwxyz";
 
 /// Tablodaki harfler alfabe sırasıyla; tablo dışındakiler kod noktasıyla sona.
@@ -45,6 +52,13 @@ mod testler {
         assert_eq!(turkce_kucuk("İSTANBUL"), "istanbul");
         assert_eq!(turkce_kucuk("IRMAK"), "ırmak");
         assert_eq!(turkce_kucuk("Şal ÇAY"), "şal çay");
+    }
+
+    #[test]
+    fn arama_biciminde_i_harfleri_tek() {
+        assert_eq!(arama_bicimi("Inkscape"), "inkscape");
+        assert_eq!(arama_bicimi("Tını"), "tini");
+        assert_eq!(arama_bicimi("İzmir IRMAK ılık"), "izmir irmak ilik");
     }
 
     #[test]
