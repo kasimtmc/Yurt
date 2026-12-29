@@ -111,7 +111,8 @@ uygulama_paketle() {
 	kullanici_olarak git -C "$DERLEME/kompozr" fetch --quiet "$KOMPOZR_DEPO" "$KOMPOZR_REV" 2>/dev/null || true
 	kullanici_olarak git -C "$DERLEME/kompozr" checkout --quiet --force "$KOMPOZR_REV"
 	if [[ -e $cikti ]]; then
-		kullanici_olarak gio trash "$cikti"
+		# (betiğin kendi önceki çıktısı, her zaman yeniden üretilir: Kasım'ın onayıyla çöpe değil, kalıcı silinir)
+		rm -rf -- "$cikti"
 	fi
 	kullanici_olarak install -d "$cikti"
 	# Derleyici süreçleri dışarıdan SIGTERM'le kapatılıyor (derleme hatası yok, günlükte iz yok): büyük derlemelerde,
