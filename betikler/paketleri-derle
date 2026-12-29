@@ -94,7 +94,7 @@ uygulama_paketle() {
 	fi
 	kullanici_olarak install -d "$cikti"
 	arch-nspawn "$CHROOT/root" --bind="$DERLEME" \
-		runuser -u yurt -- env HOME=/home/yurt CARGO_HOME="$DERLEME/cargo" PATH="$DERLEME/cargo/bin:/usr/bin" \
+		runuser -u builduser -- env HOME=/home/builduser CARGO_HOME="$DERLEME/cargo" PATH="$DERLEME/cargo/bin:/usr/bin" \
 		bash -euo pipefail -c "cd '$DERLEME/kompozr' && cargo xtask tool install && cargo xtask package linux \
 			--manifest-path '$DERLEME/kaynak/$ad/$manifest' --no-appimage --no-flatpak --no-deb --no-rpm --aur \
 			--out '$cikti'"

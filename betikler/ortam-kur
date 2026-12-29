@@ -35,9 +35,14 @@ else
 	arch-nspawn -C "$PACMAN_CONF" -M "$MAKEPKG_CONF" "$CHROOT/root" pacman -Syu --noconfirm --needed "${PAKETLER[@]}"
 fi
 
-# Paketleyicinin root olmadan çalıştığı kullanıcı: derleme klasörüne yazabilsin diye aynı uid
-if ! arch-nspawn "$CHROOT/root" id yurt >/dev/null 2>&1; then
-	arch-nspawn "$CHROOT/root" useradd -m -u "$uid" yurt
+# Paketleyicinin root olmadan çalıştığı kullanıcı: derleme klasörüne yazabilsin diye Kasım'la aynı uid. Adı builduser:
+# makechrootpkg de kopyada bu uid'le builduser'ı açıyor; aynı uid'de başka bir ad olursa kopyadaki sudo onu bulur ve
+# builduser'ın parolasız pacman izni işlemez.
+if arch-nspawn "$CHROOT/root" id yurt >/dev/null 2>&1; then
+	arch-nspawn "$CHROOT/root" userdel -r yurt
+fi
+if ! arch-nspawn "$CHROOT/root" id builduser >/dev/null 2>&1; then
+	arch-nspawn "$CHROOT/root" useradd -m -d /home/builduser -u "$uid" builduser
 fi
 
 echo "Ortam hazır: $CHROOT/root"
