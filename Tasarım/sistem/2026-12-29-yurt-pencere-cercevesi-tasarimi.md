@@ -58,7 +58,7 @@ Kasım'ın görselleri (29.12.2026): `ekler/yurt-pencere-bos.webp` (sekmesiz pen
 
 ```
 ╭──────────────────────────────────────────────╮
-│                                   ─   ▢   ✕ │  ← şerit: ad yok, simge yok, ayraç yok
+│                                   ─   ▢   ✕ │  ← şerit: ad, simge, ayraç yok; çok hafif koyu
 │  uygulamanın içeriği, bugünkü düzeniyle       │
 ╰──────────────────────────────────────────────╯
 
@@ -71,7 +71,8 @@ Raf:
 
 - Şeritte uygulamanın adı ve simgesi **yok**. Sekmesiz pencerede şeritte yalnızca sağ üstteki küçült, büyüt/geri
   al ve kapat düğmeleri durur.
-- Şerit ayrı bir bant değil, pencerenin camıyla bütündür: ayrı renk yok, içerikle arasında ayraç yok.
+- Şerit pencerenin camıyla bütündür, içerikle arasında ayraç yok. Kasım'ın kararı: şerit camın geri kalanından
+  **çok hafif koyu** olur (öneri: camın üstüne siyahın %3–5'i kadar bir katman **(Claude'un kararı)**).
 - Raf'ta sekmeler şeridin içinde, düğmelerle aynı satırda. Kenar çubuğu, ana alan ve önizleme şeridin altından
   başlayan, camın üstünde biraz daha açık panellerdir (bunlar Raf'ın kendi içeriği). Sekmeler ana alanın hizasından
   başlar, kenar çubuğunun üstü boş cam kalır.
