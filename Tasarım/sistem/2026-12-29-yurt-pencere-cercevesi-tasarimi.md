@@ -40,7 +40,7 @@ Tasarım çizgisindeki `pencere-ornegi.webp` bir görsel dil örneğidir, birebi
 ## 3. Yaklaşımlar
 
 1. **A: Her pencerede aynı şerit, KompozR çizer (seçilen).** Şerit pencerenin en üstünde ayrı bir satır olur.
-   Solda uygulamanın simgesi ve adı, sağda düğmeler. Uygulamalar yalnızca açar; iç düzenleri değişmez. Tek tip
+   Ad ve simge yok, sağda düğmeler. Uygulamalar yalnızca açar; iç düzenleri değişmez. Tek tip
    görünür, değişiklik küçük kalır. Bedeli: içerikten yaklaşık 40 dp yükseklik gider ve sistem çubuğuna benzer
    bir şerit olur.
 2. **B: Şeritsiz.** Kenar çubuğu tepeye uzanır, düğmeler her uygulamanın kendi üst satırına oturur. Daha derli
@@ -53,29 +53,35 @@ Kasım A'yı seçti.
 
 ## 4. Görünüş
 
+Kasım'ın görselleri (29.12.2026): `ekler/yurt-pencere-bos.webp` (sekmesiz pencere) ve `ekler/yurt-pencere-raf.webp`
+(sekmeli pencere, Raf).
+
 ```
 ╭──────────────────────────────────────────────╮
-│ ◉ Tını                            ─   ▢   ✕ │  ← şerit (cam, pencereyle aynı zemin)
-├──────────────────────────────────────────────┤
+│                                   ─   ▢   ✕ │  ← şerit: ad yok, simge yok, ayraç yok
 │  uygulamanın içeriği, bugünkü düzeniyle       │
 ╰──────────────────────────────────────────────╯
 
 Raf:
 ╭──────────────────────────────────────────────╮
-│ ◉ ╭ Ev  ✕ ╮╭ Resimler ✕ ╮ +        ─   ▢   ✕ │
-├──────────────────────────────────────────────┤
+│        ╭ Ev  ✕ ╮╭ Belgeler ✕ ╮ +  ─   ▢   ✕ │
+│ ╭──────╮╭──────────────────────╮╭──────────╮ │
+│ │kenar ││ ana alan             ││ önizleme │ │
 ```
 
-- Şerit pencerenin kendi cam zemininin parçasıdır; ayrı bir renk bandı değildir. İçerikle arasında ince bir
-  ayraç olabilir **(Claude'un kararı)**.
-- Yükseklik 40 dp **(Claude'un kararı)**.
-- Solda uygulamanın simgesi (18 dp) ve adı **(Claude'un kararı)**. Raf'ta adın yerini sekmeler alır; simge kalır.
-- Sağda küçült, büyüt/geri al, kapat düğmeleri. İnce çizgili simgeler, uygulamanın içerik rengiyle boyanır.
+- Şeritte uygulamanın adı ve simgesi **yok**. Sekmesiz pencerede şeritte yalnızca sağ üstteki küçült, büyüt/geri
+  al ve kapat düğmeleri durur.
+- Şerit ayrı bir bant değil, pencerenin camıyla bütündür: ayrı renk yok, içerikle arasında ayraç yok.
+- Raf'ta sekmeler şeridin içinde, düğmelerle aynı satırda. Kenar çubuğu, ana alan ve önizleme şeridin altından
+  başlayan, camın üstünde biraz daha açık panellerdir (bunlar Raf'ın kendi içeriği). Sekmeler ana alanın hizasından
+  başlar, kenar çubuğunun üstü boş cam kalır.
+- Yükseklik yaklaşık 40 dp **(Claude'un kararı)**.
+- Düğmeler ince çizgili simgeler, uygulamanın içerik rengiyle boyanır.
 - Düğmenin üstüne gelince hafif bir katman çıkar (içerik renginin %10–20'si). Kapat'ta bu katman yumuşak bir kırmızı
   olur **(Claude'un kararı)**.
-- Pencere etkin değilken ad ve düğmeler soluklaşır **(Claude'un kararı)**.
-- Pencere: köşeler 12 dp, gölge açık, zemin bugünkü gibi saydam ve bulanık (`backdrop = Blur`, tasarım çizgisi §2).
-  Büyütülünce köşeler 0 olur, gölge kalkar.
+- Pencere etkin değilken düğmeler soluklaşır **(Claude'un kararı)**.
+- Pencere: köşeler 12 dp, gölge açık, zemin bugünkü gibi saydam ve bulanık (`backdrop = Blur`, tasarım çizgisi §2),
+  kenarda ince açık bir çizgi (görsellerdeki gibi). Büyütülünce köşeler 0 olur, gölge kalkar.
 - Tam ekranda (Tını'nın videosu, Sergi'nin görüntüleyicisi) şerit gizlenir **(Claude'un kararı)**.
 - Renkler uygulamanın kendi temasından gelir (açık/koyu, duvar kağıdı rengi). Şerit kendi rengini sabitlemez.
 
@@ -107,8 +113,8 @@ KompozR lideri API'yi kendi kurallarıyla tasarlar. Yurt'un ihtiyacı şunlar:
 
 1. `Window`'a, uygulamanın tek satırla açtığı bir seçenek: "Yurt'ta kendi çerçeveni çiz" (§6'daki koşulla).
    Seçenek açıkken pencere çerçevesiz, saydam, 12 dp köşeli ve gölgeli açılır, şeridi KompozR çizer (§4, §5).
-2. Şeridin orta yeri için bir yuva: Raf sekmelerini buraya koyar. Yuva boşken simge ve ad görünür. Yuvadaki
-   öğelerin arasındaki boş yerler de sürüklenebilir olmalı.
+2. Şerit için bir yuva: Raf sekmelerini buraya koyar, sekmelerin soldan nerede başlayacağını kendisi belirler.
+   Yuva boşken şerit boş camdır. Yuvadaki öğelerin arasındaki boş yerler de sürüklenebilir olmalı.
 3. Uygulamanın şeridin varlığını ve yüksekliğini okuyabileceği bir yol. Gerekirse içeriğin bunu bilmesi için.
 4. Rust'ta ve Kotlin biçiminde (`.kr`) aynı kullanım. Konrul arayüzünü Kotlin biçiminde yazıyor; Kotlin biçimi de
    KompozR'ın içinde, yani bu da istenen işin parçası.
@@ -159,5 +165,4 @@ yamasıyla kalkar; Plan 3'ün denemesinde başarısızlık sayılmaz.
 ## 11. İnşaya bırakılanlar
 
 - Düğme simgelerinin çizimi ve tam boyları.
-- Ayraç olup olmayacağı ve kalınlığı.
 - KompozR'daki API'nin adı ve biçimi (lider).

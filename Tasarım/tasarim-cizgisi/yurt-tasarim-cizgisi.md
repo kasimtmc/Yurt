@@ -9,8 +9,8 @@ kararlaştırılır. Görseller: `gorseller/`, ikonlar: `../ikonlar/coolicons-bu
   çubuğunu ve pencere düğmelerini kullanır. Kendi çizilen başlık çubuğu, kendi küçült/büyüt/kapat düğmeleri,
   undecorated pencere yok.
 - **Üst çubuk dahil tamamen kendi penceresi** yalnızca Yurt masaüstünde (`XDG_CURRENT_DESKTOP` içinde `Yurt`).
-  Kasım'ın kararı (2026-12-29): her pencerenin en üstünde KompozR'ın çizdiği aynı cam şerit; solda uygulamanın
-  simgesi ve adı, sağda küçült/büyüt/kapat; köşeler 12 dp, gölgeli. Uygulamaların iç düzeni değişmez.
+  Kasım'ın kararı (2026-12-29): her pencerenin en üstünde KompozR'ın çizdiği aynı cam şerit; ad, simge ve ayraç
+  yok, sağ üstte küçült/büyüt/kapat; köşeler 12 dp, gölgeli (görseller: `../sistem/ekler/yurt-pencere-*.webp`). Uygulamaların iç düzeni değişmez.
   `pencere-ornegi.webp` bir görsel dil örneğidir (sol üstteki macOS düğmeleri yok sayılır), birebir ekran değil.
   Ayrıntılar: `../sistem/2026-12-29-yurt-pencere-cercevesi-tasarimi.md`. KompozR'daki bileşen yapılıyor
   (`window-frame` dalı); adı ve kullanımı orada belli olacak.
