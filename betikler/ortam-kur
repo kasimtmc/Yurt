@@ -24,7 +24,7 @@ MAKEPKG_CONF=/usr/share/devtools/makepkg.conf.d/x86_64.conf
 # Ortamda kurulu duran paketler: derleme araçları ve uygulamaların derlenirken istediği sistem kitaplıkları
 PAKETLER=(base-devel git rust namcap clang pkgconf fontconfig freetype2 libxkbcommon wayland libx11 libxcursor
 	libxrandr libxi vulkan-icd-loader vulkan-headers mpv dbus alsa-lib libpulse gstreamer gst-plugins-base
-	openssl systemd-libs)
+	openssl systemd-libs nasm)
 
 install -d -o "$kullanici" -g "$kullanici" "$DERLEME" "$DERLEME"/{kaynak,cikti,gunluk,cargo}
 install -d "$CHROOT"
