@@ -3,12 +3,15 @@
 //! Yula her değişiklikte bir satır yazar: `acik\n` ya da `kapali\n`. Bağlantı
 //! koparsa (Yula çöktü) Tamga `Kapali` yayar.
 
+use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
+use std::net::Shutdown;
+use std::os::unix::fs::{DirBuilderExt, FileTypeExt, MetadataExt, PermissionsExt};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -17,26 +20,85 @@ pub enum YulaDurumu {
     Kapali,
 }
 
-/// `$XDG_RUNTIME_DIR/yurt/tamga.sock`.
+/// `$XDG_RUNTIME_DIR/yurt/tamga.sock`; çalışma klasörü tanımsızsa `/tmp/yurt-$UID/tamga.sock`.
 pub fn soket_yolu() -> PathBuf {
-    let taban = match std::env::var_os("XDG_RUNTIME_DIR") {
-        Some(d) if !d.is_empty() => PathBuf::from(d),
-        // Çalışma klasörü tanımsızsa kullanıcıya özel yedek.
-        _ => std::env::temp_dir(),
-    };
-    taban.join("yurt").join("tamga.sock")
+    match std::env::var_os("XDG_RUNTIME_DIR") {
+        Some(d) if !d.is_empty() => PathBuf::from(d).join("yurt").join("tamga.sock"),
+        // Kullanıcıya özel yedek; klasörü `dinle` 0700 kurar ve sahibini denetler.
+        _ => {
+            let kim = kullanici_kimligi()
+                .map(|u| u.to_string())
+                .unwrap_or_else(|| "bilinmiyor".into());
+            std::env::temp_dir()
+                .join(format!("yurt-{kim}"))
+                .join("tamga.sock")
+        }
+    }
 }
 
-/// Tamga tarafı: soketi dinler. Düşürülünce dinlemeyi bırakır ve dosyayı siler.
+/// Bu sürecin kullanıcı kimliği (`/proc/self`'in sahibi; libc'siz).
+fn kullanici_kimligi() -> Option<u32> {
+    std::fs::metadata("/proc/self").ok().map(|m| m.uid())
+}
+
+fn reddet(neden: String) -> std::io::Error {
+    std::io::Error::new(std::io::ErrorKind::PermissionDenied, neden)
+}
+
+/// Soketin klasörünü hazırlar: yoksa 0700 kurar; varsa gerçek bir klasör (bağ değil) olmalı ve
+/// bize ait olmalıdır, öteki kullanıcılara açıksa 0700'e çekilir. Uymazsa hata (kanal açılmaz).
+fn klasoru_hazirla(klasor: &Path) -> std::io::Result<()> {
+    let kim = kullanici_kimligi().ok_or_else(|| reddet("kullanıcı kimliği okunamadı".into()))?;
+    if let Err(e) = std::fs::DirBuilder::new()
+        .recursive(true)
+        .mode(0o700)
+        .create(klasor)
+        && e.kind() != std::io::ErrorKind::AlreadyExists
+    {
+        return Err(e);
+    }
+    let bilgi = std::fs::symlink_metadata(klasor)?;
+    if bilgi.file_type().is_symlink() {
+        return Err(reddet(format!("{} bir bağ; kullanılmaz", klasor.display())));
+    }
+    if !bilgi.is_dir() {
+        return Err(reddet(format!("{} bir klasör değil", klasor.display())));
+    }
+    if bilgi.uid() != kim {
+        return Err(reddet(format!(
+            "{} başka bir kullanıcının (uid {})",
+            klasor.display(),
+            bilgi.uid()
+        )));
+    }
+    if bilgi.mode() & 0o077 != 0 {
+        std::fs::set_permissions(klasor, std::fs::Permissions::from_mode(0o700))?;
+    }
+    Ok(())
+}
+
+/// Yoldaki dosyanın kimliği (aygıt, düğüm); yalnız soketse.
+fn soket_kimligi(yol: &Path) -> Option<(u64, u64)> {
+    let b = std::fs::symlink_metadata(yol).ok()?;
+    b.file_type().is_socket().then(|| (b.dev(), b.ino()))
+}
+
+/// Açık bağlantılar; dinleyici düşünce kapatılır ki okuyucular bitsin.
+type Baglantilar = Arc<Mutex<HashMap<u64, UnixStream>>>;
+
+/// Tamga tarafı: soketi dinler. Düşürülünce dinlemeyi ve bağlantıları bırakır, kendi soket
+/// dosyasını siler (yerine başkası konduysa dokunmaz).
 pub struct DurumDinleyici {
     dur: Arc<AtomicBool>,
     yol: PathBuf,
+    kimlik: Option<(u64, u64)>,
+    baglantilar: Baglantilar,
 }
 
 impl DurumDinleyici {
     pub fn dinle(yol: &Path) -> std::io::Result<(DurumDinleyici, Receiver<YulaDurumu>)> {
         if let Some(ust) = yol.parent() {
-            std::fs::create_dir_all(ust)?;
+            klasoru_hazirla(ust)?;
         }
         let dinleyici = match UnixListener::bind(yol) {
             Ok(d) => d,
@@ -44,34 +106,46 @@ impl DurumDinleyici {
                 if UnixStream::connect(yol).is_ok() {
                     return Err(e); // başka bir Tamga dinliyor
                 }
+                // Yalnız eski bir soket dosyası silinir; başka bir şeyse dokunulmaz.
+                if soket_kimligi(yol).is_none() {
+                    return Err(e);
+                }
                 std::fs::remove_file(yol)?;
                 UnixListener::bind(yol)?
             }
             Err(e) => return Err(e),
         };
-        dinleyici.set_nonblocking(true)?;
+        let kimlik = soket_kimligi(yol);
         let (gonder, al) = mpsc::channel();
         let dur = Arc::new(AtomicBool::new(false));
+        let baglantilar: Baglantilar = Arc::default();
         let dur2 = dur.clone();
+        let baglantilar2 = baglantilar.clone();
         std::thread::spawn(move || {
-            while !dur2.load(Ordering::Relaxed) {
-                match dinleyici.accept() {
-                    Ok((akim, _)) => {
-                        let g = gonder.clone();
-                        let d = dur2.clone();
-                        std::thread::spawn(move || baglantiyi_oku(akim, g, d));
-                    }
-                    Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
-                        std::thread::sleep(Duration::from_millis(20));
-                    }
-                    Err(_) => break,
+            // Bloklu bekler; `Drop` durdurma bayrağını kurup bir kez bağlanarak uyandırır.
+            for (no, akim) in (0_u64..).zip(dinleyici.incoming()) {
+                if dur2.load(Ordering::SeqCst) {
+                    break;
                 }
+                let Ok(akim) = akim else { break };
+                if let Ok(kopya) = akim.try_clone() {
+                    baglantilar2.lock().unwrap().insert(no, kopya);
+                }
+                let g = gonder.clone();
+                let d = dur2.clone();
+                let b = baglantilar2.clone();
+                std::thread::spawn(move || {
+                    baglantiyi_oku(akim, g, &d);
+                    b.lock().unwrap().remove(&no);
+                });
             }
         });
         Ok((
             DurumDinleyici {
                 dur,
                 yol: yol.to_path_buf(),
+                kimlik,
+                baglantilar,
             },
             al,
         ))
@@ -80,22 +154,28 @@ impl DurumDinleyici {
 
 impl Drop for DurumDinleyici {
     fn drop(&mut self) {
-        self.dur.store(true, Ordering::Relaxed);
-        let _ = std::fs::remove_file(&self.yol);
+        self.dur.store(true, Ordering::SeqCst);
+        // Bekleyen accept'i uyandır.
+        let _ = UnixStream::connect(&self.yol);
+        // Açık bağlantıları kapat: okuyucular EOF görüp biter.
+        for (_, akim) in self.baglantilar.lock().unwrap().drain() {
+            let _ = akim.shutdown(Shutdown::Both);
+        }
+        if self.kimlik.is_some() && soket_kimligi(&self.yol) == self.kimlik {
+            let _ = std::fs::remove_file(&self.yol);
+        }
     }
 }
 
-fn baglantiyi_oku(akim: UnixStream, gonder: Sender<YulaDurumu>, dur: Arc<AtomicBool>) {
-    let _ = akim.set_nonblocking(false);
-    // Dinleyici düşünce bağlantı da bırakılsın diye okuma zaman aşımlıdır.
-    let _ = akim.set_read_timeout(Some(Duration::from_millis(100)));
+fn baglantiyi_oku(akim: UnixStream, gonder: Sender<YulaDurumu>, dur: &AtomicBool) {
     let mut okuyucu = BufReader::new(akim);
     let mut satir = String::new();
     // Bu bağlantının bildirdiği son durum; hiçbir şey bildirmeyen bağlantı (yoklama) Kapali yaymaz.
     let mut son: Option<YulaDurumu> = None;
+    // Zaman aşımı yok: bağlantı kapanınca (EOF) ya da dinleyici kapatınca biter.
     loop {
         match okuyucu.read_line(&mut satir) {
-            Ok(0) => break,
+            Ok(0) | Err(_) => break,
             Ok(_) => {
                 if satir.ends_with('\n') {
                     let durum = match satir.trim() {
@@ -114,21 +194,10 @@ fn baglantiyi_oku(akim: UnixStream, gonder: Sender<YulaDurumu>, dur: Arc<AtomicB
                     }
                 }
             }
-            Err(e)
-                if matches!(
-                    e.kind(),
-                    std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
-                ) =>
-            {
-                if dur.load(Ordering::Relaxed) {
-                    return;
-                }
-            }
-            Err(_) => break,
         }
     }
-    // Bağlantı koptu: Yula açıkken gittiyse artık yok.
-    if son == Some(YulaDurumu::Acik) {
+    // Bağlantı koptu: Yula açıkken gittiyse artık yok (dinleyici kendisi kapattıysa yayılmaz).
+    if son == Some(YulaDurumu::Acik) && !dur.load(Ordering::SeqCst) {
         let _ = gonder.send(YulaDurumu::Kapali);
     }
 }
@@ -284,5 +353,101 @@ mod testler {
         let _k = kilitle();
         ayarla("XDG_RUNTIME_DIR", Some("/run/user/9"));
         assert_eq!(soket_yolu(), PathBuf::from("/run/user/9/yurt/tamga.sock"));
+    }
+
+    #[test]
+    fn yedek_yol_kullaniciya_ozel() {
+        use crate::test_ortam::{ayarla, kilitle};
+        use std::os::unix::fs::MetadataExt;
+        let _k = kilitle();
+        ayarla("XDG_RUNTIME_DIR", None);
+        let kim = std::fs::metadata("/proc/self").unwrap().uid();
+        assert_eq!(
+            soket_yolu(),
+            std::env::temp_dir()
+                .join(format!("yurt-{kim}"))
+                .join("tamga.sock")
+        );
+    }
+
+    fn kip(yol: &Path) -> u32 {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::metadata(yol).unwrap().permissions().mode() & 0o777
+    }
+
+    #[test]
+    fn klasor_0700_kurulur() {
+        let g = Gecici::yeni("kip");
+        let soket = g.0.join("alt").join("tamga.sock");
+        let (_d, _al) = DurumDinleyici::dinle(&soket).unwrap();
+        assert_eq!(kip(&g.0.join("alt")), 0o700);
+    }
+
+    #[test]
+    fn acik_klasor_0700e_cekilir() {
+        use std::os::unix::fs::PermissionsExt;
+        let g = Gecici::yeni("acik");
+        std::fs::set_permissions(&g.0, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let (_d, _al) = DurumDinleyici::dinle(&g.soket()).unwrap();
+        assert_eq!(kip(&g.0), 0o700);
+    }
+
+    #[test]
+    fn bag_klasor_reddedilir() {
+        let g = Gecici::yeni("bag");
+        let hedef = g.0.join("hedef");
+        std::fs::create_dir(&hedef).unwrap();
+        let bag = g.0.join("bag");
+        std::os::unix::fs::symlink(&hedef, &bag).unwrap();
+        assert!(DurumDinleyici::dinle(&bag.join("tamga.sock")).is_err());
+        assert!(!hedef.join("tamga.sock").exists());
+    }
+
+    #[test]
+    fn klasor_olmayan_reddedilir() {
+        let g = Gecici::yeni("dosya");
+        let dosya = g.0.join("dosya");
+        std::fs::write(&dosya, b"").unwrap();
+        assert!(DurumDinleyici::dinle(&dosya.join("tamga.sock")).is_err());
+    }
+
+    #[test]
+    fn baskasinin_klasoru_reddedilir() {
+        use std::os::unix::fs::MetadataExt;
+        if std::fs::metadata("/proc/self").unwrap().uid() == 0 {
+            return; // kök kullanıcıyla anlamsız
+        }
+        // `/` köke ait: soket oraya kurulmamalı.
+        let sonuc = DurumDinleyici::dinle(Path::new("/tamga-yurt-deneme.sock"));
+        assert_eq!(
+            sonuc.err().map(|e| e.kind()),
+            Some(std::io::ErrorKind::PermissionDenied)
+        );
+    }
+
+    #[test]
+    fn soket_olmayan_eski_dosya_silinmez() {
+        let g = Gecici::yeni("duz");
+        std::fs::write(g.soket(), b"veri").unwrap();
+        assert!(DurumDinleyici::dinle(&g.soket()).is_err());
+        assert_eq!(std::fs::read(g.soket()).unwrap(), b"veri");
+    }
+
+    #[test]
+    fn dusunce_yerine_konan_soket_silinmez() {
+        let g = Gecici::yeni("yerine");
+        let (d, _al) = DurumDinleyici::dinle(&g.soket()).unwrap();
+        std::fs::remove_file(g.soket()).unwrap();
+        let _baska = UnixListener::bind(g.soket()).unwrap();
+        drop(d);
+        assert!(g.soket().exists());
+    }
+
+    #[test]
+    fn dusunce_kendi_soketini_siler() {
+        let g = Gecici::yeni("siler");
+        let (d, _al) = DurumDinleyici::dinle(&g.soket()).unwrap();
+        drop(d);
+        assert!(!g.soket().exists());
     }
 }
