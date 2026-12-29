@@ -189,7 +189,7 @@ görünüm tek penceredir **(planın kararı)**.
 
 **Davranış (Kasım):**
 - Açılınca arama kutusu odakta (mavi çerçeve) ve boş; bütün uygulamalar alfabetik sırada (Türkçe sıralama).
-- Yazdıkça liste süzülür. Eşleşme büyük/küçük harf duyarsız ve Türkçe'ye uygun (İ/i, I/ı). Adın başında eşleşenler
+- Yazdıkça liste süzülür. Eşleşme büyük/küçük harf duyarsız; I, ı, İ ve i aynı harf sayılır (İngilizce adlar ve "tini" → Tını için; sıralama ve gösterim Türkçe kurallarla) **(son denetim kararı)**. Adın başında eşleşenler
   önce, sonra adın içinde, sonra GenericName ve Keywords'te eşleşenler **(Claude'un kararı: sıralama)**.
 - İlk uygulama seçili (şeftali zemin). Oklar seçimi taşır; Enter seçileni açar ve Yula'yı kapatır.
 - Tıklamak da açar ve kapatır.
