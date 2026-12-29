@@ -82,7 +82,8 @@ elle_paketle() {
 # Uygulama: KompozR paketleyicisi temiz ortamın içinde .tar.gz ve AUR PKGBUILD'ini üretir, makechrootpkg ondan
 # <ad>-bin paketini yapar (uygulamaların kendi yayın akışının aynısı)
 uygulama_paketle() {
-	local ad=$1 kaynak=$2 dal=$3 manifest=$4 cikti=$DERLEME/cikti/$1 aur
+	local ad=$1 kaynak=$2 dal=$3 manifest=$4 cikti=$DERLEME/cikti/$1 aur ek
+	shift 4  # (kalanlar: paketleyicinin bulamadığı bağımlılıklar)
 	klonla "$ad" "$kaynak" "$dal"
 	if [[ ! -d $DERLEME/kompozr/.git ]]; then
 		kullanici_olarak git clone --quiet "$KOMPOZR_DEPO" "$DERLEME/kompozr"
@@ -103,6 +104,9 @@ uygulama_paketle() {
 	if ! grep -q hicolor-icon-theme "$aur/PKGBUILD"; then
 		kullanici_olarak sed -i "s/^depends=(/depends=('hicolor-icon-theme' /" "$aur/PKGBUILD"
 	fi
+	for ek in "$@"; do
+		grep -q "'$ek'" "$aur/PKGBUILD" || kullanici_olarak sed -i "s/^depends=(/depends=('$ek' /" "$aur/PKGBUILD"
+	done
 	if [[ $ad == tamga ]]; then
 		# (panel: başlatıcının listesinde görünmez; paketleyici NoDisplay yazmıyor)
 		kullanici_olarak sed -i 's/^package() {/_paketleyicinin_package() {/' "$aur/PKGBUILD"
@@ -123,7 +127,8 @@ derle() {
 	raf) uygulama_paketle raf /mnt/Data/Projects/FileManager yurt-cerceve app/Cargo.toml ;;
 	tini) uygulama_paketle tini /mnt/Data/Projects/Player yurt-cerceve app/Cargo.toml ;;
 	sergi) uygulama_paketle sergi /mnt/Data/Projects/Gallery yurt-cerceve app/Cargo.toml ;;
-	konrul) uygulama_paketle konrul /mnt/Data/Projects/AirLink yurt-cerceve app-rs/Cargo.toml ;;
+	# (Konrul ekran paylaşımında PipeWire'a bağlanıyor; paketleyici bunu bağımlılık saymıyor)
+	konrul) uygulama_paketle konrul /mnt/Data/Projects/AirLink yurt-cerceve app-rs/Cargo.toml libpipewire ;;
 	*)
 		echo "Paket yok: $1" >&2
 		return 1
