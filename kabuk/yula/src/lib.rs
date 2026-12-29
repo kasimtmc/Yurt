@@ -440,7 +440,11 @@ fn YakalayiciPencere(denetim: Denetim, ekran: MutableState<Option<(f32, f32)>>) 
 fn KutuPenceresi(icerik: IcerikVerisi, gorunum: Gorunum, ekran: (f32, f32)) {
     let sayi = icerik.uygulamalar.len();
     let (genislik, yukseklik, anchor, margin) = if gorunum == Gorunum::Menu {
-        let (g, y) = menu_penceresi_boyutu(ekran, sayi);
+        // `TopLeft` + 8 dp boşluk: wlr-layer-shell, `exclusive_zone` 0 olan yüzeyi başka
+        // yüzeylerin ayırdığı alanın (Tamga'nın 36 + 8 dp'si) dışına yerleştirir; kutu
+        // böylece Tamga'nın hemen altına, `menu_yeri()` (8, 52) konumuna düşer. (İç içe
+        // cosmic-comp denemesi, Görev 7, bunu doğrular.)
+        let (g, y) = menu_kutusu_boyutu(ekran, sayi);
         (g, y, LayerAnchor::TopLeft, menu_yeri().0)
     } else {
         let (g, y) = kutu_boyutu(ekran, sayi);
@@ -518,37 +522,22 @@ fn KutuIcerigi(icerik: IcerikVerisi) {
     );
 }
 
-/// `Menu`: üstte saydam dolgu (tıklanınca kapatır), altında arama ve satır listesi.
+/// `Menu`: arama ve satır listesi.
 #[kompozable]
 fn MenuIcerigi(icerik: IcerikVerisi) {
     let koyu = koyu_mu();
     let zemin = cam_rengi(koyu);
     let kose: Arc<dyn Shape> = Arc::new(RoundedCornerShape(KUTU_KOSE_DP.dp()));
     Column(
-        modifier = Modifier.fill_max_size(),
+        modifier = Modifier
+            .fill_max_size()
+            .clip(RoundedCornerShape(KUTU_KOSE_DP.dp()))
+            .background(zemin, kose)
+            .padding(MENU_IC_BOSLUK_DP.dp()),
+        vertical_arrangement = Arrangement::spaced_by(BOLUM_ARASI_DP.dp()),
         content = move || {
-            let d = icerik.denetim.clone();
-            Spacer(
-                modifier = Modifier
-                    .fill_max_width()
-                    .height(menu_ust_dolgu().dp())
-                    .clickable_indication_with(None, None, true, None, None, move || d.kapat()),
-            );
-            let icerik = icerik.clone();
-            let kose = kose.clone();
-            Column(
-                modifier = Modifier
-                    .fill_max_width()
-                    .weight(1.0)
-                    .clip(RoundedCornerShape(KUTU_KOSE_DP.dp()))
-                    .background(zemin, kose)
-                    .padding(MENU_IC_BOSLUK_DP.dp()),
-                vertical_arrangement = Arrangement::spaced_by(BOLUM_ARASI_DP.dp()),
-                content = move || {
-                    AramaKutusu(icerik.denetim.alan.clone(), koyu, Modifier.fill_max_width());
-                    Izgara(icerik.clone(), Gorunum::Menu, 1, MENU_SIMGE_DP, koyu);
-                },
-            );
+            AramaKutusu(icerik.denetim.alan.clone(), koyu, Modifier.fill_max_width());
+            Izgara(icerik.clone(), Gorunum::Menu, 1, MENU_SIMGE_DP, koyu);
         },
     );
 }
@@ -646,6 +635,14 @@ fn AramaKutusu(alan: TextFieldState, koyu: bool, modifier: Modifier) {
             .clip(RoundedCornerShape(ARAMA_KOSE_DP.dp()))
             .background(renk(r.yazi, 0.12), kose.clone())
             .border(ARAMA_CERCEVE_DP.dp(), renk(r.mavi, 1.0), kose)
+            // Kutunun boşluğuna ya da çerçevesine tıklamak kapatmaz (tam ekranda kök
+            // tıklanınca kapanır): tıklamayı tutar, alanı odaklar.
+            .clickable_indication_with(None, None, true, None, None, {
+                let odak = odak.clone();
+                move || {
+                    odak.request_focus();
+                }
+            })
             .padding_hv(12.dp(), 0.dp()),
         content_alignment = Alignment::CenterStart,
         content = move || {
@@ -732,8 +729,16 @@ fn Izgara(icerik: IcerikVerisi, gorunum: Gorunum, sutun: usize, simge_dp: f32, k
         .chunks(sutun.max(1))
         .map(|p| p.to_vec())
         .collect();
+    // Tam ekranda ızgara bir blok olarak ortalanır (hücreler 120 dp); diğerlerinde kutuyu doldurur.
+    let tam = gorunum == Gorunum::TamEkran;
+    let hucre_genisligi = tam.then_some(TAM_SUTUN_DP);
+    let genislik = if tam {
+        Modifier.width(tam_ekran_blogu(satirlar.iter().map(Vec::len).sum(), sutun).dp())
+    } else {
+        Modifier.fill_max_width()
+    };
     Column(
-        modifier = Modifier.fill_max_width().vertical_scroll(&kaydirma),
+        modifier = genislik.vertical_scroll(&kaydirma),
         vertical_arrangement = Arrangement::spaced_by(ara_dp.dp()),
         content = move || {
             for satir in satirlar.iter() {
@@ -756,11 +761,14 @@ fn Izgara(icerik: IcerikVerisi, gorunum: Gorunum, sutun: usize, simge_dp: f32, k
                                 ressam,
                                 secili == Some(*i),
                                 simge_dp,
+                                hucre_genisligi,
                                 koyu,
                             );
                         }
-                        for _ in satir.len()..sutun {
-                            Spacer(modifier = Modifier.weight(1.0));
+                        if hucre_genisligi.is_none() {
+                            for _ in satir.len()..sutun {
+                                Spacer(modifier = Modifier.weight(1.0));
+                            }
                         }
                     },
                 );
@@ -786,15 +794,20 @@ fn Hucre(
     ressam: Option<Rc<dyn Painter>>,
     secili: bool,
     simge_dp: f32,
+    genislik_dp: Option<f32>,
     koyu: bool,
 ) {
     let r = renkler(koyu);
     let sekil: Arc<dyn Shape> = Arc::new(RoundedCornerShape(SECIM_KOSE_DP.dp()));
     let ad = u.ad.clone();
     let tikla = u.clone();
+    // Sabit genişlik (tam ekran) ya da satırı eşit paylaşan genişlik (kutu).
+    let genislik = match genislik_dp {
+        Some(g) => Modifier.width(g.dp()),
+        None => Modifier.weight(1.0),
+    };
     Column(
-        modifier = Modifier
-            .weight(1.0)
+        modifier = genislik
             .height(hucre_yuksekligi(simge_dp).dp())
             .clip(RoundedCornerShape(SECIM_KOSE_DP.dp()))
             .background(secim_zemini(secili), sekil)

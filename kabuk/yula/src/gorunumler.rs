@@ -76,14 +76,6 @@ pub fn kutu_boyutu(ekran: (f32, f32), sayi: usize) -> (f32, f32) {
     (genislik, icerik.min(ekran.1 * KUTU_YUKSEKLIK_ORANI))
 }
 
-/// Menü penceresinin üstündeki saydam dolgu: pencere `TopLeft`'e her iki kenardan
-/// `menu_yeri().0` boşlukla yerleşir (KompozR'da kenara göre ayrı boşluk yok); kutunun
-/// `menu_yeri().1`'de başlaması için aradaki fark pencerenin içinde saydam kalır.
-pub fn menu_ust_dolgu() -> f32 {
-    let (x, y) = menu_yeri();
-    y - x
-}
-
 /// Menü listesinin yüksekliği; sonuç yoksa "bulunamadı" satırı.
 pub fn menu_liste_yuksekligi(sayi: usize) -> f32 {
     if sayi == 0 {
@@ -101,10 +93,10 @@ pub fn menu_kutusu_boyutu(ekran: (f32, f32), sayi: usize) -> (f32, f32) {
     (genislik, icerik.min(ekran.1 * MENU_YUKSEKLIK_ORANI))
 }
 
-/// Menü penceresinin boyutu: kutu ve üstündeki saydam dolgu.
-pub fn menu_penceresi_boyutu(ekran: (f32, f32), sayi: usize) -> (f32, f32) {
-    let (g, y) = menu_kutusu_boyutu(ekran, sayi);
-    (g, y + menu_ust_dolgu())
+/// `TamEkran`'da `sayi` sonucun ızgara bloğunun genişliği: dolu bir satır kadar, en çok
+/// `sutun` hücre. Blok ortalanır; böylece satırı doldurmayan sonuçlar da ortada durur.
+pub fn tam_ekran_blogu(sayi: usize, sutun: usize) -> f32 {
+    sayi.clamp(1, sutun.max(1)) as f32 * TAM_SUTUN_DP
 }
 
 /// `TamEkran`'da ızgaranın genişliği ve sütun sayısı: genişlik / 120 (en az 4).
@@ -205,15 +197,19 @@ mod testler {
 
     #[test]
     fn menu_yeri_ve_boyutu() {
-        assert_eq!(menu_ust_dolgu(), 44.0);
         let (g, y) = menu_kutusu_boyutu((1920.0, 1080.0), 3);
         assert_eq!(g, 320.0);
         assert_eq!(y, 24.0 + 40.0 + 12.0 + 3.0 * 36.0 + 2.0 * 2.0);
-        assert_eq!(
-            menu_penceresi_boyutu((1920.0, 1080.0), 3),
-            (320.0, y + 44.0)
-        );
         assert_eq!(menu_kutusu_boyutu((1920.0, 1080.0), 500).1, 1080.0 * 0.6);
+    }
+
+    #[test]
+    fn tam_ekran_blogu_satir_kadar() {
+        assert_eq!(tam_ekran_blogu(6, 12), 720.0);
+        assert_eq!(tam_ekran_blogu(80, 12), 1440.0);
+        // Sonuç yokken de bir hücre ("bulunamadı" satırı ortada).
+        assert_eq!(tam_ekran_blogu(0, 12), 120.0);
+        assert_eq!(tam_ekran_blogu(3, 0), 120.0);
     }
 
     #[test]
