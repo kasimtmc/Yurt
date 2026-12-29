@@ -91,6 +91,8 @@ fn baglantiyi_oku(akim: UnixStream, gonder: Sender<YulaDurumu>, dur: Arc<AtomicB
     let _ = akim.set_read_timeout(Some(Duration::from_millis(100)));
     let mut okuyucu = BufReader::new(akim);
     let mut satir = String::new();
+    // Bu bağlantının bildirdiği son durum; hiçbir şey bildirmeyen bağlantı (yoklama) Kapali yaymaz.
+    let mut son: Option<YulaDurumu> = None;
     loop {
         match okuyucu.read_line(&mut satir) {
             Ok(0) => break,
@@ -102,6 +104,9 @@ fn baglantiyi_oku(akim: UnixStream, gonder: Sender<YulaDurumu>, dur: Arc<AtomicB
                         _ => None,
                     };
                     satir.clear();
+                    if durum.is_some() {
+                        son = durum;
+                    }
                     if let Some(d) = durum
                         && gonder.send(d).is_err()
                     {
@@ -122,8 +127,10 @@ fn baglantiyi_oku(akim: UnixStream, gonder: Sender<YulaDurumu>, dur: Arc<AtomicB
             Err(_) => break,
         }
     }
-    // Bağlantı koptu: Yula artık yok.
-    let _ = gonder.send(YulaDurumu::Kapali);
+    // Bağlantı koptu: Yula açıkken gittiyse artık yok.
+    if son == Some(YulaDurumu::Acik) {
+        let _ = gonder.send(YulaDurumu::Kapali);
+    }
 }
 
 /// Yula tarafı: durumu bildirir; Tamga yoksa sessizce devam eder.
@@ -212,6 +219,21 @@ mod testler {
         let mut y = DurumYayini::yeni(g.soket());
         y.bildir(YulaDurumu::Acik);
         assert_eq!(al.recv_timeout(BEKLE), Ok(YulaDurumu::Acik));
+        drop(y);
+        assert_eq!(al.recv_timeout(BEKLE), Ok(YulaDurumu::Kapali));
+    }
+
+    #[test]
+    fn yoklama_baglantisi_kapali_yaymaz() {
+        let g = Gecici::yeni("yoklama");
+        let (_d, al) = DurumDinleyici::dinle(&g.soket()).unwrap();
+        let mut y = DurumYayini::yeni(g.soket());
+        y.bildir(YulaDurumu::Acik);
+        assert_eq!(al.recv_timeout(BEKLE), Ok(YulaDurumu::Acik));
+        // İkinci bir Tamga'nın yoklaması: bağlan ve hemen kapat.
+        drop(UnixStream::connect(g.soket()).unwrap());
+        assert!(al.recv_timeout(Duration::from_millis(300)).is_err());
+        // Gerçek Yula yine de düşerse Kapali gelir.
         drop(y);
         assert_eq!(al.recv_timeout(BEKLE), Ok(YulaDurumu::Kapali));
     }
