@@ -102,7 +102,8 @@ cargo test --workspace
 Kompozitörsüz ekran görüntüsü için Tamga örnek pencerelerle açılabilir (`cok` yirmi pencere ve uzun bir başlık verir):
 
 ```bash
-YURT_ORNEK_PENCERELER=1 target/release/tamga
+env -u WAYLAND_DISPLAY -u DISPLAY YURT_ORNEK_PENCERELER=1 KOMPOZ_HEADLESS=1 \
+    KOMPOZ_SCRIPT="wait 30; shot tamga.png; quit" target/release/tamga
 ```
 
 6. Bilinen eksikler: bulanıklık yapan bir kompozitörde Tamga ve Yula'nın köşeleri, KompozR'daki

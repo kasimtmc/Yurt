@@ -1691,7 +1691,6 @@ name = "yurt-kabuk"
 version = "0.1.0"
 dependencies = [
  "toml",
- "wayland-backend",
  "wayland-client",
  "wayland-protocols",
  "wayland-scanner",

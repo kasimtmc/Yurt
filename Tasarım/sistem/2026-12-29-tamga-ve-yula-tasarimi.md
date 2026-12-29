@@ -183,7 +183,9 @@ saydam alana tıklamak Yula'yı kapatır. Böylece "dışarı tıklayınca kapan
 Bulanıklık bölgesi: kutu ve menüde yalnızca kutu, tam ekranda bütün ekran. Yula, `Overlay` düzeyinde olduğu için
 açıkken Tamga'nın üstünü de örter: Yurt simgesine (ya da Tamga'nın herhangi bir yerine) tıklamak "dışarı tıklama"
 sayılır ve Yula'yı kapatır. Simgeyle kapatma bu yoldan çalışır; giriş bölgesinde delik açılmaz **(Claude'un
-kararı)**.
+kararı)**. Uygulamada kutu ve menü iki pencereyle yapılır: KompozR bulanıklığı bütün pencereye
+uyguladığı için bulanıklıksız, tam ekran bir yakalayıcı pencere ve onun üstünde bulanık kutu penceresi; tam ekran
+görünüm tek penceredir **(planın kararı)**.
 
 **Davranış (Kasım):**
 - Açılınca arama kutusu odakta (mavi çerçeve) ve boş; bütün uygulamalar alfabetik sırada (Türkçe sıralama).

@@ -22,7 +22,7 @@ use super::ext_liste::Durum;
 
 /// `state` dizisini (4 baytlık yerel sıralı `u32`'ler) çözer: `(etkin, küçültülmüş)`.
 /// Dört bayta tamamlanmayan artık baytlar yok sayılır.
-pub fn durum_coz(dizi: &[u8]) -> (bool, bool) {
+pub(crate) fn durum_coz(dizi: &[u8]) -> (bool, bool) {
     let mut etkin = false;
     let mut kucultulmus = false;
     for parca in dizi.as_chunks::<4>().0 {
