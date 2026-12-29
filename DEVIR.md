@@ -27,7 +27,7 @@ paneli ve Yula başlatıcısı) var. Yurt için yazılmış dört uygulama ayrı
 | Plan 1 (cosmic denemesi + KompozR katman penceresi) | Bitti: KompozR'a `Window(…, layer)` API'si eklendi, `layer-window` dalı `a727cc5f`, KompozR liderinin birleştirmesini bekliyor |
 | Plan 2 (Tamga, Yula, `yurt-kabuk`) | Bitti, `marka-ve-acilis`'e birleşti (`15fed7f`). İç içe cosmic-comp'ta tasarım belgesindeki 8 ölçütün hepsi geçti (sonuçlar: `Tasarım/sistem/2026-12-29-tamga-ve-yula-tasarimi.md` §10) |
 | KompozR katman köşeleri | Katman pencereleri köşe yarıçapını ve gölgeyi almıyordu (köşelerde kare bulanıklık). Düzeltme KompozR'ın `s20-layer-corners` dalında (`0314d2f9`, `3b8fa79a`), cosmic-comp'ta köşeler doğrulandı; KompozR liderinin gözden geçirmesini bekliyor |
-| Git | Depo var (`origin`: github.com/kasimtmc/Yurt). `main` yalnızca ilk commit'te (README.md); tüm çalışmalar `marka-ve-acilis` dalında commit edildi, henüz push edilmedi ve `main`'e birleştirilmedi |
+| Git | Depo var (`origin`: github.com/kasimtmc/Yurt). `main` yalnızca ilk commit'te (README.md); tüm çalışmalar `marka-ve-acilis` dalında; dal 29 Aralık 2026'da GitHub'a gönderildi, `main`'e birleştirilmedi |
 
 ## 2. Klasör haritası
 
@@ -185,7 +185,7 @@ okun hızı (`V0`, `ACC`; yazının belirme zamanı bundan hesaplanır), yerleş
    (nock, tip, nock_loop, pulse_x...) geldiği için başka bir çiziciye taşınabilir.
 3. **Çıkıştan masaüstüne geçiş** (siyah zeminin sönmesi, masaüstünün belirmesi) yapılmadı;
    şimdilik `yurt-bitti` olayıyla kurulum tarafına bırakıldı.
-4. **Git:** her şey `marka-ve-acilis` dalında commit edildi; dal push edilmedi ve `main`'e
+4. **Git:** her şey `marka-ve-acilis` dalında; dal GitHub'a gönderildi (29 Aralık 2026), `main`'e
    birleştirilmedi. Büyük ikili dosyalar (mp4, png, zip, webp; toplam ~35 MB) şimdilik doğrudan
    depoda; ileride Git LFS ya da `.gitignore` kararı verilebilir.
 5. **Lisans:** mürekkep sahnesindeki ve duvar kağıtlarındaki görseller yapay zekâ ürünü (Figma
