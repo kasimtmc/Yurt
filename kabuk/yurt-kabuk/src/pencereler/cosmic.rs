@@ -7,8 +7,10 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use wayland_client::backend::ObjectId;
+use wayland_client::globals::GlobalList;
 use wayland_client::protocol::wl_seat::{self, WlSeat};
 use wayland_client::{Connection, Dispatch, QueueHandle, event_created_child};
+use wayland_protocols::ext::foreign_toplevel_list::v1::client::ext_foreign_toplevel_handle_v1::ExtForeignToplevelHandleV1;
 
 use super::Komut;
 use super::cosmic_baglari::{
@@ -34,16 +36,71 @@ pub fn durum_coz(dizi: &[u8]) -> (bool, bool) {
     (etkin, kucultulmus)
 }
 
-/// Komut iş parçacığı ile Wayland iş parçacığının paylaştığı nesneler.
-pub(super) struct Paylasilan {
-    pub baglanti: Connection,
-    pub yonetici: Option<ZcosmicToplevelManagerV1>,
-    pub koltuk: Option<WlSeat>,
-    /// `PencereKimligi.0` → COSMIC tutamağı.
-    pub tutamaklar: Mutex<HashMap<u64, ZcosmicToplevelHandleV1>>,
+/// COSMIC durum ve komut kaynağı. Yurt compositor'una geçerken yalnızca bu dosya değişir:
+/// genel taraf (`ext_liste`) bu türün içini bilmez.
+pub(super) struct Cosmic {
+    baglanti: Connection,
+    bilgi: ZcosmicToplevelInfoV1,
+    yonetici: Option<ZcosmicToplevelManagerV1>,
+    koltuk: Option<WlSeat>,
+    /// `PencereKimligi.0` -> COSMIC tutamağı.
+    tutamaklar: Mutex<HashMap<u64, ZcosmicToplevelHandleV1>>,
 }
 
-impl Paylasilan {
+impl Cosmic {
+    /// Global'leri bağlar. Durum bilgisi zorunludur; komutlar için yönetici ve koltuk
+    /// isteğe bağlıdır (yoksa liste yine çalışır, komutlar günlüğe yazılıp atlanır).
+    pub fn bagla(
+        baglanti: &Connection,
+        globaller: &GlobalList,
+        qh: &QueueHandle<Durum>,
+    ) -> Result<Cosmic, String> {
+        let bilgi: ZcosmicToplevelInfoV1 = globaller.bind(qh, 2..=3, ()).map_err(|_| {
+            "eksik global: zcosmic_toplevel_info_v1 (sürüm 2 ya da üstü)".to_string()
+        })?;
+        Ok(Cosmic {
+            baglanti: baglanti.clone(),
+            bilgi,
+            yonetici: globaller.bind(qh, 1..=4, ()).ok(),
+            koltuk: globaller.bind(qh, 1..=1, ()).ok(),
+            tutamaklar: Mutex::new(HashMap::new()),
+        })
+    }
+
+    /// Standart listedeki bir pencere için COSMIC tutamağını açar; durumu `Durum::cosmic_durumu`
+    /// ve `Durum::kirlileri_yayinla` ile gelir.
+    pub fn pencere_ekle(
+        &self,
+        ext: &ExtForeignToplevelHandleV1,
+        qh: &QueueHandle<Durum>,
+        anahtar: ObjectId,
+        kimlik: u64,
+    ) {
+        let tutamak = self.bilgi.get_cosmic_toplevel(ext, qh, anahtar);
+        self.tutamaklar
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .insert(kimlik, tutamak);
+    }
+
+    pub fn pencere_kaldir(&self, kimlik: u64) {
+        let tutamak = self
+            .tutamaklar
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .remove(&kimlik);
+        if let Some(t) = tutamak {
+            t.destroy();
+        }
+    }
+
+    pub fn temizle(&self) {
+        self.tutamaklar
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clear();
+    }
+
     pub fn komut_yurut(&self, komut: Komut) {
         let Some(yonetici) = &self.yonetici else {
             eprintln!("yurt-kabuk: zcosmic_toplevel_manager_v1 yok; komut yok sayıldı");
@@ -104,7 +161,7 @@ impl Dispatch<ZcosmicToplevelHandleV1, ObjectId> for Durum {
         _: &QueueHandle<Self>,
     ) {
         if let zcosmic_toplevel_handle_v1::Event::State { state } = olay {
-            durum.cosmic_durumu(ext_anahtar, durum_coz(&state));
+            durum.durum_geldi(ext_anahtar, durum_coz(&state));
         }
     }
 }

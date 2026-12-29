@@ -2,25 +2,19 @@
 //! Wayland iş parçacığının ana döngüsü de burada.
 
 use std::collections::HashMap;
+use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender};
-use std::sync::{Arc, Mutex};
 
 use wayland_client::backend::ObjectId;
 use wayland_client::globals::{GlobalListContents, registry_queue_init};
 use wayland_client::protocol::wl_registry;
-use wayland_client::protocol::wl_seat::WlSeat;
 use wayland_client::{Connection, Dispatch, Proxy, QueueHandle, event_created_child};
 use wayland_protocols::ext::foreign_toplevel_list::v1::client::{
     ext_foreign_toplevel_handle_v1::{self, ExtForeignToplevelHandleV1},
     ext_foreign_toplevel_list_v1::{self, ExtForeignToplevelListV1},
 };
 
-use super::cosmic::Paylasilan;
-use super::cosmic_baglari::{
-    zcosmic_toplevel_handle_v1::ZcosmicToplevelHandleV1,
-    zcosmic_toplevel_info_v1::ZcosmicToplevelInfoV1,
-    zcosmic_toplevel_manager_v1::ZcosmicToplevelManagerV1,
-};
+use super::cosmic::Cosmic;
 use super::{Komut, Olay, Pencere, PencereKimligi};
 
 struct Kayit {
@@ -29,8 +23,8 @@ struct Kayit {
     uygulama_kimligi: String,
     etkin: bool,
     kucultulmus: bool,
-    cosmic: Option<ZcosmicToplevelHandleV1>,
-    /// COSMIC durumu geldi ama henüz yayımlanmadı.
+    durum_istendi: bool,
+    /// Durum kaynağı bildirdi ama henüz yayımlanmadı.
     kirli: bool,
     /// Tüketiciye en son bildirilen hâl.
     bildirilen: Option<Pencere>,
@@ -49,11 +43,10 @@ impl Kayit {
 }
 
 pub(super) struct Durum {
-    bilgi: ZcosmicToplevelInfoV1,
+    kaynak: Arc<Cosmic>,
     kayitlar: HashMap<ObjectId, Kayit>,
     sonraki_kimlik: u64,
     olaylar: Sender<Olay>,
-    paylasilan: Arc<Paylasilan>,
     /// Alıcı kapandı; döngü sonlanmalı.
     alici_yok: bool,
 }
@@ -69,7 +62,7 @@ impl Durum {
                 uygulama_kimligi: String::new(),
                 etkin: false,
                 kucultulmus: false,
-                cosmic: None,
+                durum_istendi: false,
                 kirli: false,
                 bildirilen: None,
             }
@@ -97,7 +90,7 @@ impl Durum {
         self.gonder(olay);
     }
 
-    pub(super) fn cosmic_durumu(&mut self, anahtar: &ObjectId, (etkin, kucultulmus): (bool, bool)) {
+    pub(super) fn durum_geldi(&mut self, anahtar: &ObjectId, (etkin, kucultulmus): (bool, bool)) {
         if let Some(k) = self.kayitlar.get_mut(anahtar) {
             k.etkin = etkin;
             k.kucultulmus = kucultulmus;
@@ -124,14 +117,7 @@ impl Durum {
         let Some(kayit) = self.kayitlar.remove(anahtar) else {
             return;
         };
-        self.paylasilan
-            .tutamaklar
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .remove(&kayit.kimlik);
-        if let Some(c) = kayit.cosmic {
-            c.destroy();
-        }
+        self.kaynak.pencere_kaldir(kayit.kimlik);
         if kayit.bildirilen.is_some() {
             self.gonder(Olay::Kapandi(PencereKimligi(kayit.kimlik)));
         }
@@ -184,19 +170,12 @@ impl Dispatch<ExtForeignToplevelHandleV1, ()> for Durum {
                 isleyici.destroy();
             }
             Event::Done => {
-                let bilgi = durum.bilgi.clone();
+                let kaynak = Arc::clone(&durum.kaynak);
                 let kayit = durum.kayit(anahtar.clone());
-                if kayit.cosmic.is_none() {
-                    let c = bilgi.get_cosmic_toplevel(isleyici, kuyruk, anahtar.clone());
-                    let kimlik = kayit.kimlik;
-                    kayit.cosmic = Some(c.clone());
-                    durum
-                        .paylasilan
-                        .tutamaklar
-                        .lock()
-                        .unwrap_or_else(|e| e.into_inner())
-                        .insert(kimlik, c);
-                    // İlk yayın, COSMIC durumu `done` ile gelince yapılır.
+                if !kayit.durum_istendi {
+                    kayit.durum_istendi = true;
+                    kaynak.pencere_ekle(isleyici, kuyruk, anahtar, kayit.kimlik);
+                    // İlk yayın, durum kaynağı `done` deyince yapılır.
                 } else {
                     durum.yayinla(&anahtar);
                 }
@@ -227,38 +206,25 @@ fn calis_ic(olaylar: &Sender<Olay>, komutlar: Receiver<Komut>) -> Result<(), Str
     let _liste: ExtForeignToplevelListV1 = globaller
         .bind(&qh, 1..=1, ())
         .map_err(|_| "eksik global: ext_foreign_toplevel_list_v1".to_string())?;
-    let bilgi: ZcosmicToplevelInfoV1 = globaller
-        .bind(&qh, 2..=3, ())
-        .map_err(|_| "eksik global: zcosmic_toplevel_info_v1 (sürüm 2 ya da üstü)".to_string())?;
-    // Komutlar için gerekenler isteğe bağlıdır: yoksa liste yine çalışır.
-    let yonetici: Option<ZcosmicToplevelManagerV1> = globaller.bind(&qh, 1..=4, ()).ok();
-    let koltuk: Option<WlSeat> = globaller.bind(&qh, 1..=1, ()).ok();
-
-    let paylasilan = Arc::new(Paylasilan {
-        baglanti: baglanti.clone(),
-        yonetici,
-        koltuk,
-        tutamaklar: Mutex::new(HashMap::new()),
-    });
+    let kaynak = Arc::new(Cosmic::bagla(&baglanti, &globaller, &qh)?);
 
     // Komutlar Wayland döngüsünü beklemeden, istekler iş parçacığından güvenle gönderilir
     // (proxy'ler `Send + Sync`); bu yüzden poll/uyandırma borusu gerekmez.
-    let komut_paylasilan = Arc::clone(&paylasilan);
+    let komut_kaynak = Arc::clone(&kaynak);
     std::thread::Builder::new()
         .name("yurt-pencere-komutlari".into())
         .spawn(move || {
             while let Ok(komut) = komutlar.recv() {
-                komut_paylasilan.komut_yurut(komut);
+                komut_kaynak.komut_yurut(komut);
             }
         })
         .map_err(|h| format!("komut iş parçacığı başlatılamadı: {h}"))?;
 
     let mut durum = Durum {
-        bilgi,
+        kaynak: Arc::clone(&kaynak),
         kayitlar: HashMap::new(),
         sonraki_kimlik: 0,
         olaylar: olaylar.clone(),
-        paylasilan: Arc::clone(&paylasilan),
         alici_yok: false,
     };
     while !durum.alici_yok {
@@ -266,10 +232,6 @@ fn calis_ic(olaylar: &Sender<Olay>, komutlar: Receiver<Komut>) -> Result<(), Str
             .blocking_dispatch(&mut durum)
             .map_err(|h| format!("compositor bağlantısı koptu: {h}"))?;
     }
-    paylasilan
-        .tutamaklar
-        .lock()
-        .unwrap_or_else(|e| e.into_inner())
-        .clear();
+    kaynak.temizle();
     Ok(())
 }
