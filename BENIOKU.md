@@ -4,7 +4,7 @@ Rust ile sıfırdan yazılan bir Linux dağıtımı. Masaüstü kompozr üzerine
 başladı: `kabuk/` klasöründe kabuk programları (Tamga ve Yula) var. Kimlik ve planlama
 çalışmaları da bu klasörde duruyor.
 
-Nerede kalındığı, verilen kararlar ve sıradaki işler: [DEVIR.md](DEVIR.md)
+Nerede kalındığı, verilen kararlar ve sıradaki işler: `DEVIR.md` (yalnızca yerelde, depoda yok)
 
 ## Klasörler
 
